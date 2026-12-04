@@ -12,3 +12,4 @@ coverage/
 # Confidential protocol text: lives in the secret store, never in git
 protocols/*.txt
 protocols/*.pdf
+*.bundle
