@@ -15,7 +15,7 @@ M5 expansion (16–19) · M6 validation (20–23) · M7 beta (24–27) · M8 lau
 |----|-------------|---|-----------|--------------|--------|
 | **01 Brand** |
 | BR-1 | "MyScorePro — Powered by High Rise" lockup; tagline "Smarter Credit. Stronger Business." | M1 | `src/lib/brand.ts`, layout | Visual review | scaffolded |
-| BR-2 | Palette: Evergreen #09271D, Gold #D9BD80, obsidian, platinum, luminous emerald as design tokens | M1 | `src/app/globals.css` | Contrast check (WCAG AA) in test plan | scaffolded |
+| BR-2 | Palette: Evergreen #123D32, Gold #D6BA79 (V2.3 palette, owner decision 2026-12-04; supersedes blueprint #09271D/#D9BD80), obsidian, platinum, luminous emerald as design tokens | M1 | `src/app/globals.css` | Contrast check (WCAG AA) in test plan | scaffolded |
 | BR-3 | Glass cards, animated gauges, restrained motion honoring `prefers-reduced-motion` | M2 | UI kit | a11y E2E | scaffolded |
 | BR-4 | Use only owner-supplied logo; no trademark claims | M1 | assets | Review | blocked (logo asset) |
 | **02 Business model** |

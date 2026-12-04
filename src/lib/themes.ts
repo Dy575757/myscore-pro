@@ -17,8 +17,8 @@ export type Theme = {
 export const SIGNATURE_THEME_ID = "signature-evergreen";
 
 export const THEMES: readonly Theme[] = [
-  { id: SIGNATURE_THEME_ID, name: "Signature Evergreen", mode: "dark", bg: "#061A13", surface: "#09271D", text: "#F2F0EA", muted: "#B9C4BE", primary: "#09271D", accent: "#D9BD80" },
-  { id: "obsidian-gold", name: "Obsidian Gold", mode: "dark", bg: "#0B0B0D", surface: "#16161A", text: "#F5F2EA", muted: "#B5B0A4", primary: "#16161A", accent: "#D9BD80" },
+  { id: SIGNATURE_THEME_ID, name: "Signature Evergreen", mode: "dark", bg: "#0B2A22", surface: "#123D32", text: "#F2F0EA", muted: "#BFCBC5", primary: "#123D32", accent: "#D6BA79" },
+  { id: "obsidian-gold", name: "Obsidian Gold", mode: "dark", bg: "#0B0B0D", surface: "#16161A", text: "#F5F2EA", muted: "#B5B0A4", primary: "#16161A", accent: "#D6BA79" },
   { id: "royal-sapphire", name: "Royal Sapphire", mode: "dark", bg: "#07122B", surface: "#0F1F45", text: "#EEF2FB", muted: "#AEB9D6", primary: "#0F1F45", accent: "#7FA8FF" },
   { id: "platinum-elite", name: "Platinum Elite", mode: "light", bg: "#F4F5F7", surface: "#FFFFFF", text: "#1A1D23", muted: "#4F5662", primary: "#2B2F36", accent: "#5B6472" },
   { id: "crimson-luxury", name: "Crimson Luxury", mode: "dark", bg: "#1A0609", surface: "#2C0B11", text: "#F8EEEF", muted: "#D1B3B8", primary: "#2C0B11", accent: "#E8A0A9" },

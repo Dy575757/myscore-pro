@@ -8,8 +8,8 @@ describe("white-label themes (WL-2, WL-3, BR-2)", () => {
       "Arctic Blue", "Midnight Emerald", "Rose Gold", "Executive Bronze", "Pearl Luxury", "Modern Corporate",
     ]);
   });
-  it("signature theme uses the brand colours", () => {
-    expect(THEMES[0]).toMatchObject({ surface: "#09271D", accent: "#D9BD80" });
+  it("signature theme uses the V2.3 brand colours (evergreen #123D32, gold #D6BA79)", () => {
+    expect(THEMES[0]).toMatchObject({ surface: "#123D32", accent: "#D6BA79" });
   });
   it.each(THEMES.map((t) => [t.name, t] as const))("%s meets WCAG AA", (_n, t) => {
     expect(themeIssues(t)).toEqual([]);

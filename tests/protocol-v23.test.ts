@@ -90,31 +90,35 @@ describe("packet readiness and files (V2.3 §06, §07)", () => {
   });
 });
 
-describe("SSN placeholder modes (V2.3 §04/§06 vs blueprint §11)", () => {
+describe("SSN handling — blueprint method (owner decision 2026-12-04)", () => {
   const body = "SSN: [XXX-XX-XXXX]";
-  it("offline mode keeps the protocol placeholder for the consumer to complete", () => {
-    expect(insertIdentifiers(body, {})).toBe("SSN: [XXX-XX-XXXX]");
-    expect(insertIdentifiers("SSN: {{SSN}}", {})).toBe("SSN: [XXX-XX-XXXX]");
+  it("defaults to secure insertion from the vault at render time", () => {
+    expect(insertIdentifiers(body, { SSN: "123-45-6789" })).toBe("SSN: 123-45-6789");
   });
-  it("secure-insert mode fills it from the vault at render time", () => {
-    expect(insertIdentifiers(body, { SSN: "123-45-6789" }, "secure_insert")).toBe("SSN: 123-45-6789");
+  it("refuses to render without the vault value instead of mailing a placeholder", () => {
+    expect(() => insertIdentifiers(body, {})).toThrow(/Missing value for placeholder SSN/);
+  });
+  it("offline placeholder remains available as a per-company override", () => {
+    expect(insertIdentifiers(body, {}, "offline_placeholder")).toBe("SSN: [XXX-XX-XXXX]");
+    expect(insertIdentifiers("SSN: {{SSN}}", {}, "offline_placeholder")).toBe("SSN: [XXX-XX-XXXX]");
   });
 });
 
 describe("V2.3 protocol registration", () => {
   const entry = manifest.ai_disputer.find((e) => e.version === "2.3.0")!;
-  it("is recorded as draft until a named approver signs off", () => {
-    expect(entry.status).toBe("draft");
+  it("is owner-approved but not active until live AI is approved", () => {
+    expect(entry.status).toBe("approved");
+    expect(manifest.platform_adapter[0]!.status).toBe("approved");
     expect(entry.content_sha256).toMatch(/^[0-9a-f]{64}$/);
   });
-  it("production-style loading refuses a draft protocol", async () => {
+  it("production-style loading refuses a protocol that is not active", async () => {
     const dir = path.join(import.meta.dirname, "..", "protocols");
     await expect(loadProtocol(fileProtocolSource({ dir }))).rejects.toThrow(/No approved, active/);
   });
   const textPresent = existsSync(path.join(import.meta.dirname, "..", "protocols", "ai_disputer-2.3.0.txt"));
   it.runIf(textPresent)("local protocol text matches the recorded hash", async () => {
     const dir = path.join(import.meta.dirname, "..", "protocols");
-    const p = await loadProtocol(fileProtocolSource({ dir, allowDraft: true }));
+    const p = await loadProtocol(fileProtocolSource({ dir, allowInactive: true }));
     expect(p.version).toBe("2.3.0");
     expect(p.text).toContain("END OF MASTER AI PROTOCOL V2.3");
   });
@@ -141,5 +145,16 @@ describe("stage prompt builder", () => {
   });
   it("refuses letter generation without an approved strategy", () => {
     expect(() => buildStageRequest(protocol, { ...req, stage: "letters" })).toThrow(/approves a strategy/);
+  });
+});
+
+import { createHash } from "node:crypto";
+import { ADAPTER_VERSION } from "@/server/ai/prompt";
+
+describe("approved platform adapter is pinned", () => {
+  it("matches the approved version and hash; any edit needs re-approval", () => {
+    const approved = manifest.platform_adapter.find((a) => a.version === ADAPTER_VERSION)!;
+    expect(approved.status).toBe("approved");
+    expect(createHash("sha256").update(PLATFORM_ADAPTER).digest("hex")).toBe(approved.content_sha256);
   });
 });

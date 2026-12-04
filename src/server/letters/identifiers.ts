@@ -21,11 +21,14 @@ export const PROTOCOL_SSN_PLACEHOLDER = "[XXX-XX-XXXX]";
  * SSN handling modes. V2.3 §04 calls for a "secure offline SSN placeholder"; the blueprint calls for
  * identifiers "inserted securely after AI". `offline_placeholder` leaves [XXX-XX-XXXX] in the PDF for
  * the consumer to complete by hand; `secure_insert` fills it from the vault at render time.
- * Default pending owner decision: offline_placeholder (the protocol's wording; least data exposure).
+ * Owner decision 2026-12-04: use the blueprint method. Default is `secure_insert`: the AI only ever
+ * sees [XXX-XX-XXXX]; the server fills the real value from the vault when rendering the final PDF,
+ * and the rendered PDF is never written back to letters.body. `offline_placeholder` stays available
+ * as a per-company override.
  */
 export type SsnMode = "offline_placeholder" | "secure_insert";
 
-export function insertIdentifiers(body: string, values: IdentifierValues, ssnMode: SsnMode = "offline_placeholder"): string {
+export function insertIdentifiers(body: string, values: IdentifierValues, ssnMode: SsnMode = "secure_insert"): string {
   if (ssnMode === "secure_insert") body = body.split(PROTOCOL_SSN_PLACEHOLDER).join("{{SSN}}");
   else if (/\{\{SSN\}\}/.test(body)) body = body.replace(/\{\{SSN\}\}/g, PROTOCOL_SSN_PLACEHOLDER);
   const unknown = placeholdersIn(body).filter((p) => !(PLACEHOLDERS as readonly string[]).includes(p));

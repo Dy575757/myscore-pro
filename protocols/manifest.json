@@ -2,14 +2,31 @@
   "ai_disputer": [
     {
       "version": "2.3.0",
-      "title": "High Rise Master AI Protocol V2.3 — AI Credit Expert, Final Edition",
+      "title": "High Rise Master AI Protocol V2.3 \u2014 AI Credit Expert, Final Edition",
       "supersedes": "2.2",
       "source_pdf_sha256": "a5e7b7cdaaa4931fbaf382be97029773362a8a339c4ce0a738c4cb93e38b4da9",
       "content_sha256": "bab155101a79729622dde96146e44a18bf81d74747b1bd578450566e9871be16",
       "extracted_with": "scripts/protocol-extract.sh",
       "received": "2026-12-04",
-      "status": "draft",
-      "note": "Owner-supplied final text. Stays 'draft' in protocol_versions until a named High Rise approver signs off on it together with the platform adapter (docs/protocol-v2.3-mapping.md)."
+      "status": "approved",
+      "note": "Text is confidential and git-ignored; this hash is checked on every load.",
+      "approved": {
+        "by": "High Rise owner",
+        "on": "2026-12-04",
+        "how": "Supplied as FINAL and confirmed in the build session; activation to \"active\" waits for live AI approval (Anthropic account)."
+      }
+    }
+  ],
+  "platform_adapter": [
+    {
+      "version": "1.0.0",
+      "content_sha256": "79a91240bc1c541f5d2e70714c27b16278311e58d6ed6bb87f8636f5a3ef9092",
+      "source": "src/server/ai/prompt.ts (PLATFORM_ADAPTER)",
+      "status": "approved",
+      "approved": {
+        "by": "High Rise owner",
+        "on": "2026-12-04"
+      }
     }
   ]
 }

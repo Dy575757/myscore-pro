@@ -7,10 +7,11 @@ import { redactPii } from "@/lib/mask";
  * menu"). Inside MyScorePro the application renders menus, dashboards, checkboxes and approvals,
  * and stores the case record; the model is asked for one stage's analysis at a time. The PLATFORM
  * ADAPTER below explains that mapping. It is MyScorePro's wording, not part of V2.3, and it never
- * relaxes a V2.3 safeguard. V2.3 §12 requires authorized approval before changing standing protocol,
- * so ADAPTER_VERSION ships as a draft for High Rise to approve alongside V2.3.
+ * relaxes a V2.3 safeguard. V2.3 §12 requires authorized approval before changing standing protocol:
+ * approved by the High Rise owner on 2026-12-04 (recorded in protocols/manifest.json). Any edit to
+ * PLATFORM_ADAPTER needs a new version and a new approval; a unit test pins its hash.
  */
-export const ADAPTER_VERSION = "0.1.0-draft";
+export const ADAPTER_VERSION = "1.0.0";
 
 export const PLATFORM_ADAPTER = `PLATFORM ADAPTER (MyScorePro, ${ADAPTER_VERSION}). This adapter explains how the Master AI Protocol
 below runs inside the MyScorePro application. Where the two seem to conflict, the protocol's safeguards win.

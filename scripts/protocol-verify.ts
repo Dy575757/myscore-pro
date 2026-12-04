@@ -5,6 +5,6 @@ import { fileProtocolSource } from "../src/server/ai/file-source";
 import { loadProtocol } from "../src/server/ai/protocol";
 
 const dir = path.join(import.meta.dirname, "..", "protocols");
-loadProtocol(fileProtocolSource({ dir, allowDraft: true }))
+loadProtocol(fileProtocolSource({ dir, allowInactive: true }))
   .then((p) => console.log(`ai_disputer@${p.version}: hash OK (${p.text.length} chars)`))
   .catch((e) => { console.error(String(e)); process.exit(1); });

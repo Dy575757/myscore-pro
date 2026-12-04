@@ -10,15 +10,15 @@ type Manifest = Record<string, ManifestEntry[]>;
  * Production uses the database (protocol_versions) + secret store; this exists so the loader,
  * hash check and generation pipeline can be exercised locally with the real approved text.
  *
- * `allowDraft` lets local tooling load a protocol that has not been activated yet. It is never
+ * `allowInactive` lets local tooling load an approved or draft protocol that is not active yet. It is never
  * true in production code paths.
  */
-export function fileProtocolSource(opts: { dir: string; allowDraft?: boolean; killSwitch?: boolean }): ProtocolSource {
+export function fileProtocolSource(opts: { dir: string; allowInactive?: boolean; killSwitch?: boolean }): ProtocolSource {
   const manifestPath = path.join(opts.dir, "manifest.json");
   return {
     async active(name): Promise<ActiveProtocol | null> {
       const manifest = JSON.parse(await readFile(manifestPath, "utf8")) as Manifest;
-      const ok = (e: ManifestEntry) => e.status === "active" || (opts.allowDraft && e.status === "draft");
+      const ok = (e: ManifestEntry) => e.status === "active" || (opts.allowInactive && (e.status === "approved" || e.status === "draft"));
       const entry = (manifest[name] ?? []).filter(ok).at(-1);
       return entry ? { name, version: entry.version, contentSha256: entry.content_sha256 } : null;
     },
