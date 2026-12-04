@@ -15,8 +15,9 @@ describe("legal library (V2.3 §05, §10, §11)", () => {
     for (const ids of Object.values(STARTING_POINTS)) for (const id of ids)
       expect(PROTOCOL_LIBRARY.some((e) => e.id === id), id).toBe(true);
   });
-  it("nothing is usable until counsel approves and the official text is verified", () => {
-    expect(PROTOCOL_LIBRARY.every((e) => !e.approved && e.verifiedAt === null)).toBe(true);
+  it("every provision is verified against official text; counsel approval is still separate", () => {
+    expect(PROTOCOL_LIBRARY.every((e) => e.verifiedAt !== null && e.sourceUrl !== null)).toBe(true);
+    expect(PROTOCOL_LIBRARY.every((e) => !e.approved)).toBe(true);
   });
   it("filters starting points by recipient duties", () => {
     expect(startingPoints("collection", "cra").map((e) => e.id)).toEqual(["15usc1681e-b", "15usc1681i-a1"]);
@@ -156,5 +157,30 @@ describe("approved platform adapter is pinned", () => {
     const approved = manifest.platform_adapter.find((a) => a.version === ADAPTER_VERSION)!;
     expect(approved.status).toBe("approved");
     expect(createHash("sha256").update(PLATFORM_ADAPTER).digest("hex")).toBe(approved.content_sha256);
+  });
+});
+
+import { routeIssue } from "@/server/disputes/routing";
+import { CRO_RESTRICTED } from "@/server/legal/library";
+
+describe("12 CFR § 1022.43 fix: dispute through the bureaus", () => {
+  it("routes account disputes only to reporting bureaus", () => {
+    const r = routeIssue({ accountType: "charge_off", reportingBureaus: ["equifax", "transunion"] });
+    expect(r).toEqual([
+      { recipientType: "cra", bureau: "equifax", purpose: "accuracy_dispute" },
+      { recipientType: "cra", bureau: "transunion", purpose: "accuracy_dispute" },
+    ]);
+  });
+  it("adds a collector validation request only when eligible, never a furnisher route", () => {
+    const r = routeIssue({ accountType: "collection", reportingBureaus: ["experian"], collectorInvolved: true, validationEligible: true });
+    expect(r.map((x) => x.recipientType)).toEqual(["cra", "debt_collector"]);
+    expect(r.at(-1)!.purpose).toBe("validation_request");
+    const all = ["personal_info", "collection", "charge_off", "late_payment", "obsolete", "inquiry", "reinsertion", "identity_theft", "student_loan", "repossession", "bankruptcy"] as const;
+    for (const t of all) expect(routeIssue({ accountType: t, reportingBureaus: ["equifax"], collectorInvolved: true, validationEligible: true }).some((x) => x.recipientType === "furnisher")).toBe(false);
+  });
+  it("furnisher-duty provisions are not citable in bureau or collector letters", () => {
+    expect(startingPoints("charge_off", "cra").some((e) => e.id.startsWith("15usc1681s-2"))).toBe(false);
+    expect(startingPoints("collection", "debt_collector").some((e) => e.id.startsWith("15usc1681s-2") || e.id.startsWith("12cfr1022"))).toBe(false);
+    expect([...CRO_RESTRICTED]).toEqual(["15usc1681s-2-a8", "12cfr1022.43"]);
   });
 });

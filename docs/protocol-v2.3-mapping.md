@@ -4,8 +4,8 @@
 PDF SHA-256 `a5e7b7cd…b4da9`; extracted text SHA-256 `bab15510…be16` (see `protocols/manifest.json`).
 The text is confidential and **is not in git**. It is loaded from the secret store and hash-checked before each use.
 
-**Status:** registered as `draft`. Generation stays off until a named High Rise approver activates V2.3 together
-with the platform adapter (below), and live AI is approved (Anthropic account).
+**Status:** V2.3 and platform adapter 1.0.0 approved by the owner on 2026-12-04. Generation becomes `active` once the live AI
+account (Anthropic) is approved.
 
 ## How the protocol runs in the platform
 V2.3 is written for a chat assistant that shows menus and keeps a conversation. In MyScorePro:
@@ -28,9 +28,9 @@ V2.3 is written for a chat assistant that shows menus and keeps a conversation. 
 | §04 Secondary bureau freeze checklist (§ 1681c-1(i)) | Library `secondary_freeze`; intake UI (backlog) | library |
 | §05 Strategy types, Options A–D, per-letter approval | `dispute_strategy` enum; strategy approval (`approvals.kind = strategy`) | 10_acceptance |
 | §05 Account-specific starting points | `STARTING_POINTS` in `src/server/legal/library.ts` | protocol-v23 |
-| §05/§10 Statute gate: verify official text, record source and date, block readiness otherwise | `legal_citations.verified_at/source_url`; QC `unverified_citation`; DB `tracker_unverified_citation` | qc, 20_tracker |
+| §05/§10 Statute gate: verify official text, record source and date, block readiness otherwise | Automated verifier (`npm run legal:verify`) against OLRC USLM + eCFR; `legal_citations` source, version, text hash; QC `unverified_citation`; DB `tracker_unverified_citation` | statute-verifier, qc, 20_tracker |
 | §05 Identity theft only when genuine | QC `identity_theft_unsupported` | qc |
-| §06 Letter structure: header with [XXX-XX-XXXX] + DOB for bureaus; collector letters omit SSN/DOB | QC `header_missing_*`, `collector_sensitive_identifiers` | qc |
+| §06 Letter structure: header with [XXX-XX-XXXX] + DOB for bureaus; collector letters omit SSN/DOB | QC `header_missing_*`, `collector_sensitive_identifiers`; SSN filled from vault at render (blueprint method) | qc, protocol-v23 |
 | §06 No signature line, no enclosures, no "Desired Resolution" heading; `Sincerely,` + printed name; short direct request | QC `signature_line`, `enclosure_section`, `labeled_resolution`, `closing_format`, `missing_resolution`, warnings for conditional/citation-laden requests | qc |
 | §06 PDF naming `[ClientID]_R[Round]_Phase1.pdf` etc.; verify files render | `packetFileName`; render check (backlog) | protocol-v23 |
 | §07 Readiness labels only as justified | `packetReadiness` | protocol-v23 |
@@ -41,7 +41,7 @@ V2.3 is written for a chat assistant that shows menus and keeps a conversation. 
 | §08 Deadlines from actual receipt; no universal collector deadline | `computeDeadline` | protocol-v23 |
 | §08 Outcome metrics with denominators, no causation claims | Analytics (backlog) | — |
 | §09 No identical repeat disputes; stop when no basis remains | QC `identical_repeat`; unique (case, fingerprint, round) | qc, 20_tracker |
-| §09 12 CFR § 1022.43 CRO exceptions | QC warning `cro_direct_dispute_exception` | qc |
+| §09 12 CFR § 1022.43 CRO exceptions | No furnisher-direct disputes: `routeIssue` sends account disputes to bureaus; QC `cro_direct_furnisher_dispute`, `cro_restricted_citation`; DB check + guard | qc, protocol-v23, 20_tracker |
 | §09 No litigation threats or guarantees | QC `litigation_threat`, `guarantee_language` | qc |
 | §10 Full Title 15 citations, not Act section numbers | QC `act_section_citation` | qc |
 | §11 Data minimization, masking, no training use | Masking, vault refs, tenant isolation, `ai_usage`; provider data settings (pending) | existing |

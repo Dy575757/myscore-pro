@@ -1,5 +1,8 @@
 import { containsRawSsn } from "@/lib/mask";
 
+/** Mirrors CRO_RESTRICTED in src/server/legal/library.ts (kept here so QC has no dependency on the library). */
+const CRO_RESTRICTED_CITATIONS = new Set(["15usc1681s-2-a8", "12cfr1022.43"]);
+
 /**
  * Independent quality control (blueprint §11; Master AI Protocol V2.3 §06, §12 "Final quality gate").
  * Runs on every generated letter, separately from the generator, and BLOCKS on any error. Rules are
@@ -159,9 +162,14 @@ export function runQc(letter: LetterDraft, ctx: QcContext): { pass: boolean; fin
   if (LITIGATION_THREAT.test(body)) block("litigation_threat", "Letters must not threaten litigation.");
   if (/\bguarantee/i.test(body)) block("guarantee_language", "Letters must not promise or demand guaranteed outcomes.");
 
-  // §09 Escalation: 12 CFR § 1022.43 exceptions for disputes prepared by credit repair organizations.
+  // §09 / 12 CFR § 1022.43(b)(1)(iii): furnishers need not investigate direct disputes prepared by a credit
+  // repair organization, so MyScorePro never sends them. Dispute through the bureau instead; its notice
+  // triggers the furnisher's § 1681s-2(b) duties. (Owner decision 2026-12-04.)
   if (recipient?.type === "furnisher")
-    warn("cro_direct_dispute_exception", "Direct furnisher disputes prepared by a credit repair organization may fall under 12 CFR § 1022.43 exceptions; consider routing through the bureau.");
+    block("cro_direct_furnisher_dispute", "Furnisher-direct disputes are not sent from MyScorePro (12 CFR § 1022.43 CRO exception). Dispute with the bureau instead.");
+  for (const c of letter.claims)
+    for (const cid of c.citationIds)
+      if (CRO_RESTRICTED_CITATIONS.has(cid)) block("cro_restricted_citation", `${cid} governs furnisher-direct disputes and cannot be cited in a MyScorePro letter.`);
 
   return { pass: !f.some((x) => x.severity === "block"), findings: f };
 }

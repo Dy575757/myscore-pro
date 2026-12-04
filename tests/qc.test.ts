@@ -133,8 +133,13 @@ describe("QC — letter structure (V2.3 §06)", () => {
     expect(codes({ ...good, body: good.body.replace("Please correct", "Otherwise I will sue. Please correct") })).toContain("litigation_threat");
     expect(codes({ ...good, body: good.body.replace("I am writing", "You guarantee accuracy. I am writing") })).toContain("guarantee_language");
   });
-  it("flags the 12 CFR § 1022.43 exception on direct furnisher disputes", () => {
+  it("never sends furnisher-direct disputes (12 CFR § 1022.43 CRO exception)", () => {
     const furn = { ...good, recipientId: "furn-z", recipientAddress: "3 Bank Rd, Testville, TX 75001", claims: [{ ...good.claims[0]!, citationIds: [] }] };
-    expect(codes(furn)).toContain("cro_direct_dispute_exception");
+    expect(runQc(furn, ctx).pass).toBe(false);
+    expect(codes(furn)).toContain("cro_direct_furnisher_dispute");
+  });
+  it("blocks citing the direct-dispute provisions in any letter", () => {
+    const lib = [...ctx.legalLibrary, { id: "15usc1681s-2-a8", label: "15 U.S.C. § 1681s-2(a)(8)", appliesTo: ["cra" as const], approved: true, verifiedAt: "2026-12-01" }];
+    expect(codes(claim({ citationIds: ["15usc1681s-2-a8"] }), { ...ctx, legalLibrary: lib })).toContain("cro_restricted_citation");
   });
 });

@@ -11,10 +11,12 @@
     "test": "vitest run",
     "test:db": "scripts/test-db.sh",
     "test:concurrency": "vitest run --config vitest.db.config.ts",
-    "protocol:verify": "tsx scripts/protocol-verify.ts"
+    "protocol:verify": "tsx scripts/protocol-verify.ts",
+    "legal:verify": "NODE_USE_ENV_PROXY=1 tsx scripts/legal-verify.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
+    "fflate": "^0.8.3",
     "next": "^16.5.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

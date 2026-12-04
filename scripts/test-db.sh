@@ -8,6 +8,7 @@ PSQL="${PSQL:-psql}"
 $PSQL -q -d postgres -c "drop database if exists $DB" -c "create database $DB" >/dev/null
 $PSQL -q -v ON_ERROR_STOP=1 -d "$DB" -f supabase/tests/00_supabase_shim.sql >/dev/null
 for f in supabase/migrations/*.sql; do $PSQL -q -v ON_ERROR_STOP=1 -d "$DB" -f "$f" >/dev/null; done
+for f in supabase/seed/*.sql; do [ -e "$f" ] && $PSQL -q -v ON_ERROR_STOP=1 -d "$DB" -f "$f" >/dev/null; done
 for f in supabase/tests/[1-9]*.sql; do
   echo "== $f"
   $PSQL -q -d "$DB" -f "$f" 2>&1 | sed -E 's/^psql:[^ ]+ (NOTICE|ERROR):  //'

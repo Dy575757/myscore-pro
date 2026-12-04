@@ -68,3 +68,25 @@ synthetic seed data, CI. Postage figures in the mock are the blueprint's illustr
 ## Still blocked
 Activation sign-off for V2.3 and the adapter · counsel verification/approval of the 30 provisions · live AI account ·
 the V1–V6 decisions in open-questions.md.
+
+---
+
+# Update — owner decisions applied (2026-12-04)
+
+| Decision | Change |
+|----------|--------|
+| 1. V2.3 colours | Signature theme and brand tokens now #123D32 / #D6BA79 (AA contrast re-checked: lowest 6.4:1) |
+| 2. Blueprint SSN method | Server inserts the SSN from the vault at render time by default; missing value blocks rendering |
+| 3. Adapter approved | Adapter v1.0.0 and V2.3 recorded as approved; the adapter's hash is pinned by a test |
+| 4. § 1022.43 fixed | Bureau-only routing, furnisher-direct disputes blocked in QC and the database, direct-dispute provisions uncitable (ADR 0008) |
+| 5. Automated statute checks | Verifier checks 30/30 provisions against USC (current through Pub. L. 119-149) and eCFR (as of 2026-12-02) |
+
+The verifier caught its own first mistake: on § 1681c-1, whose subsections OLRC doesn't tag, a naive search matched
+a clause "(i) In general" instead of subsection (i) "National security freeze". It now matches by indent level, and a
+test covers that trap.
+
+## Tests (actually run)
+Unit 95/95 · SQL 94/94 across 2 suites · concurrency 4/4 · `tsc` clean · build OK · live statute verification 30/30.
+
+## Environment change
+Allowed uscode.house.gov and www.ecfr.gov on your Default cloud environment, which the statute check needs.

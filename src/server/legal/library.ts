@@ -1,13 +1,14 @@
 import type { LegalCitation, RecipientType } from "@/server/qc";
+import verifications from "./verifications.json";
 
 /**
  * Starting-point legal library transcribed from Master AI Protocol V2.3 §§05, 10 and 11.
  *
- * Every entry starts with approved = false and verifiedAt = null. V2.3 §05 "Statute selection
- * gate" and §10 require verifying current official text (uscode.house.gov, ecfr.gov) and recording
- * the source and date before a citation is used; the blueprint additionally requires counsel review.
- * The QC gate therefore blocks any letter citing an entry until both are recorded. These are
- * research starting points, NOT automatic dispute grounds (V2.3 §10).
+ * Official-text verification (V2.3 §05 statute gate, §10) is automated: scripts/legal-verify.ts
+ * checks each provision against the current OLRC U.S. Code and eCFR text and records the source,
+ * currency point, date and a text hash in verifications.json (owner decision 2026-12-04). Counsel
+ * approval (blueprint §11/§18) is recorded separately and still starts false. QC blocks a citation
+ * until both exist. These are research starting points, NOT automatic dispute grounds (V2.3 §10).
  */
 export type AccountType =
   | "personal_info" | "collection" | "charge_off" | "late_payment" | "obsolete" | "inquiry"
@@ -15,8 +16,15 @@ export type AccountType =
 
 type Seed = { id: string; label: string; appliesTo: RecipientType[]; summary: string; requiresIdentityTheft?: boolean };
 
+/** Provisions MyScorePro letters may never cite because they only govern furnisher-direct disputes. */
+export const CRO_RESTRICTED = new Set(["15usc1681s-2-a8", "12cfr1022.43"]);
+
 const CRA: RecipientType[] = ["cra", "secondary_bureau"];
-const FURN: RecipientType[] = ["furnisher", "debt_collector"]; // a collector that furnishes has furnisher duties
+// Furnisher duties. MyScorePro never sends furnisher-direct disputes (12 CFR § 1022.43(b)(1)(iii):
+// furnishers need not investigate direct disputes prepared by a credit repair organization), so these
+// provisions are not citable in any platform letter; they are kept for analysis and the agent guide.
+// Furnisher investigation duties are triggered through the bureau dispute (§ 1681i(a)(2) → § 1681s-2(b)).
+const FURN: RecipientType[] = ["furnisher"];
 const COLL: RecipientType[] = ["debt_collector"];
 
 const SEEDS: Seed[] = [
@@ -54,11 +62,19 @@ const SEEDS: Seed[] = [
 
 export type LibraryEntry = LegalCitation & { summary: string; requiresIdentityTheft: boolean };
 
-export const PROTOCOL_LIBRARY: readonly LibraryEntry[] = SEEDS.map((s) => ({
-  id: s.id, label: s.label, appliesTo: s.appliesTo, summary: s.summary,
-  requiresIdentityTheft: s.requiresIdentityTheft ?? false,
-  approved: false, verifiedAt: null, sourceUrl: null,
-}));
+type VerificationRecord = { id: string; ok: boolean; verifiedAt: string; sourceUrl: string; sourceVersion: string; textSha256: string | null };
+const VERIFIED = new Map((verifications as VerificationRecord[]).filter((v) => v.ok).map((v) => [v.id, v]));
+
+export const PROTOCOL_LIBRARY: readonly LibraryEntry[] = SEEDS.map((s) => {
+  const v = VERIFIED.get(s.id);
+  return {
+    id: s.id, label: s.label, appliesTo: s.appliesTo, summary: s.summary,
+    requiresIdentityTheft: s.requiresIdentityTheft ?? false,
+    approved: false,                       // counsel sign-off, recorded in the database
+    verifiedAt: v?.verifiedAt ?? null,
+    sourceUrl: v?.sourceUrl ?? null,
+  };
+});
 
 /** V2.3 §05 "Account-specific starting points". Starting points only; selection is per-fact. */
 export const STARTING_POINTS: Record<AccountType, string[]> = {

@@ -5,6 +5,7 @@
 | Unit | Vitest | Env/demo guard, masking, identifier insertion, QC rules, workflow gates, protocol loader, webhooks, themes/contrast | `tests/*.test.ts` | every commit |
 | DB acceptance | psql | RLS isolation, seats/capacity, consent gate, approval binding, wallet flows, append-only, webhook dedupe; V2.3 tracker and statute gate | `supabase/tests/10_acceptance.sql`, `20_tracker.sql` via `npm run test:db` | every commit |
 | Concurrency | Vitest + pg | Racing reservations, same-key retries, duplicate settles, reconciliation | `tests/db/` via `npm run test:concurrency` | every commit |
+| Statute verification | `npm run legal:verify` | Each library provision exists, unrepealed, in current OLRC/eCFR text; hash change clears counsel approval | `scripts/legal-verify.ts` | weekly + release |
 | Integration | Vitest + local Supabase | Server actions end-to-end with real Auth JWTs, storage policies, outbox worker | planned M1–M2 | every PR |
 | E2E | Playwright | Each role's golden path in demo mode; all 12 themes | planned M2 | every PR |
 | Accessibility | axe + Playwright | WCAG 2.2 AA on every page × theme; reduced motion | planned M2 | every PR |
@@ -15,6 +16,6 @@
 | Security | External firm | Independent pen test | M6 | before launch |
 | Regression | All of the above | CI gate | — | every PR |
 
-**Current results (2026-12-04, after V2.3 integration):** 80/80 unit tests, 87/87 SQL assertions across 2 suites,
-4/4 concurrency tests, `tsc --noEmit` clean, `next build` succeeds.
+**Current results (2026-12-04, after owner decisions):** 95/95 unit tests, 94/94 SQL assertions across 2 suites,
+4/4 concurrency tests, 30/30 provisions verified live against official text, `tsc --noEmit` clean, `next build` succeeds.
 No CI is configured yet (needs the High Rise GitHub org).
