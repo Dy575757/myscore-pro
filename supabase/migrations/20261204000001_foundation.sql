@@ -412,6 +412,9 @@ create function app.mail_reserve(p_tenant uuid, p_letter uuid, p_service text, p
 returns uuid language plpgsql security definer set search_path = public as $$
 declare v_order uuid; v_avail bigint;
 begin
+  -- Lock the wallet first so concurrent retries with the same key serialize and the replay
+  -- check below sees any order committed by the winner.
+  select available_cents into v_avail from wallets where tenant_id = p_tenant for update;
   select id into v_order from mail_orders where tenant_id = p_tenant and idempotency_key = p_key;
   if v_order is not null then return v_order; end if;  -- replay
 
@@ -422,7 +425,6 @@ begin
     raise exception 'approval_required: letter lacks a valid final human approval' using errcode = 'P0001';
   end if;
 
-  select available_cents into v_avail from wallets where tenant_id = p_tenant for update;
   if v_avail is null or v_avail < p_cents then
     raise exception 'insufficient_credits: need % cents, have %', p_cents, coalesce(v_avail,0)
       using errcode = 'P0001';
