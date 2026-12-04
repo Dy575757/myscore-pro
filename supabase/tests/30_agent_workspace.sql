@@ -121,6 +121,16 @@ select pg_temp.as_user('00000000-0000-0000-0000-0000000000a2');
 update cases set stage = 'strategy' where id = '00000000-0000-0000-0000-0000000ca5a1';
 select pg_temp.check((select round from cases where id = '00000000-0000-0000-0000-0000000ca5a1') = 2, 'tracker → strategy opens round 2');
 
+-- audit writer: the actor is always the signed-in user, and only within their own tenant
+select app.audit('00000000-0000-0000-0000-0000000000a0', 'test.action', 'case:1', '{}');
+select pg_temp.as_service();
+select pg_temp.check((select actor_id from audit_events where action = 'test.action') = '00000000-0000-0000-0000-0000000000a2', 'audit event records the signed-in actor');
+select pg_temp.expect_error($$select app.audit('00000000-0000-0000-0000-0000000000a0', 'x', null)$$, 'audit_no_actor');
+insert into tenants (id, kind, name, plan_code) values ('00000000-0000-0000-0000-0000000000c0', 'company', 'Company C', 'solo');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a2');
+select pg_temp.expect_error($$select app.audit('00000000-0000-0000-0000-0000000000c0', 'x', null)$$, 'audit_forbidden');
+select pg_temp.expect_error($$insert into audit_events (actor_kind, action) values ('user','forged')$$, 'permission denied');
+
 -- sign-in factors are never readable by a session
 select pg_temp.expect_error($$select * from auth_factors$$, 'permission denied');
 
