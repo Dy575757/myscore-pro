@@ -30,3 +30,38 @@ html, body { background: var(--bg); color: var(--text); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ── Futuristic shell: deep evergreen, neon emerald glow, glass panels ── */
+html { min-height: 100%; }
+body { background: transparent; }
+html {
+  background:
+    radial-gradient(1200px 600px at 85% -10%, rgba(61, 220, 151, 0.10), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgba(61, 220, 151, 0.08), transparent 60%),
+    linear-gradient(180deg, #071c16 0%, #0B2A22 55%, #061612 100%);
+}
+.glass {
+  background: linear-gradient(160deg, rgba(18, 61, 50, 0.78), rgba(7, 28, 22, 0.82));
+  border: 1px solid rgba(61, 220, 151, 0.16);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25) inset, 0 18px 40px -24px rgba(0, 0, 0, 0.8), 0 0 28px -18px rgba(61, 220, 151, 0.45);
+}
+.glass-hero {
+  background: linear-gradient(150deg, rgba(31, 128, 92, 0.55), rgba(10, 46, 36, 0.9) 60%);
+  border: 1px solid rgba(61, 220, 151, 0.35);
+  box-shadow: 0 0 40px -12px rgba(61, 220, 151, 0.55);
+  border-radius: 1rem;
+}
+.neon { color: #3DDC97; text-shadow: 0 0 12px rgba(61, 220, 151, 0.55); }
+.sidebar {
+  background: linear-gradient(180deg, rgba(10, 40, 31, 0.92), rgba(5, 20, 16, 0.92));
+  border: 1px solid rgba(61, 220, 151, 0.28);
+  box-shadow: 0 0 30px -14px rgba(61, 220, 151, 0.6);
+}
+.nav-item { display: flex; align-items: center; gap: .75rem; padding: .55rem .8rem; border-radius: .6rem; font-size: .875rem; color: #B9C4BE; }
+.nav-item:hover { color: #F2F0EA; background: rgba(61, 220, 151, 0.08); }
+.nav-item[aria-current="page"] {
+  color: #04140f; font-weight: 600;
+  background: linear-gradient(90deg, #3DDC97, #22a873);
+  box-shadow: 0 0 18px -4px rgba(61, 220, 151, 0.8);
+}
+.topbar { border: 1px solid rgba(61, 220, 151, 0.14); background: rgba(7, 28, 22, 0.6); backdrop-filter: blur(12px); border-radius: 1rem; }

@@ -44,7 +44,7 @@ export default async function CasePage({ params, searchParams }: {
     <main className="space-y-5">
       <header className="flex flex-wrap items-end gap-3">
         <div>
-          <Link href="/agent" className="text-sm text-[var(--muted)] hover:text-gold">← Cases</Link>
+          <Link href="/agent/cases" className="text-sm text-[var(--muted)] hover:text-gold">← Cases</Link>
           <h1 className="text-2xl font-bold">{v.kase.consumer_name}</h1>
         </div>
         <Badge tone="gold">Stage: {v.kase.stage}</Badge>

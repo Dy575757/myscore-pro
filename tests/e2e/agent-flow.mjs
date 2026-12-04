@@ -61,7 +61,11 @@ const expectOk = async (page, re) => {
 
 // ── Agent works the case end to end ──
 const { ctx, page } = await signIn(USERS.casey, { wrongCodeFirst: true });
-assert.match(page.url(), /\/agent$/); log("agent lands on case list after two-step sign-in");
+assert.match(page.url(), /\/agent$/); log("agent lands on the dashboard after two-step sign-in");
+await page.waitForSelector("h1:has-text('Dashboard')");
+await shot(page, "00-dashboard-empty");
+await page.click("nav[aria-label=Workspace] >> text=Cases");
+await page.waitForURL(/\/agent\/cases$/);
 assert.equal(await page.locator("tbody tr").count(), 1, "agent sees only the assigned case"); log("agent sees only their assigned case");
 await shot(page, "02-cases");
 await page.click("text=Jordan Sample");
@@ -172,8 +176,11 @@ await ctx.close();
 // ── Owner sees the audit log ──
 {
   const { ctx, page } = await signIn(USERS.owner);
+  await page.waitForSelector("h1:has-text('Dashboard')");
+  await shot(page, "00-dashboard");
+  await page.goto(`${BASE}/agent/cases`);
   assert.equal(await page.locator("tbody tr").count(), 2, "owner sees every case in the company");
-  await page.click("text=Audit log");
+  await page.click("nav[aria-label=Workspace] >> text=Audit log");
   await page.waitForURL(/audit-log/);
   await page.waitForSelector("h1:has-text('Audit log')");
   const text = await page.textContent("main");

@@ -158,3 +158,10 @@ Then open `/login`, choose "Casey Brooks (credit agent)", enter the code shown, 
 - The AI pipeline refuses to run unless the approved V2.3 text is present on the server (`protocols/`, git-ignored);
   a fresh clone without it shows a clear "protocol unavailable" error rather than running without the protocol.
 - Mail sending, PDFs and identifier insertion at print time are not wired into the workspace yet (backlog).
+
+## Update — futuristic dashboard look (2026-12-04)
+- New sidebar shell with neon-emerald glow and glass panels across the agent workspace.
+- New `/agent` dashboard: active cases, items in dispute, letters awaiting approval, deletions; items sent per day
+  (30 days, hover for values, table view); average score by bureau; items by status; case pipeline. Every figure is
+  read from the database as the signed-in user, so an agent sees only their own cases' numbers. No placeholder data.
+- Case list moved to `/agent/cases`. Screens in `docs/screens/*.jpg`. E2E click-through passes.

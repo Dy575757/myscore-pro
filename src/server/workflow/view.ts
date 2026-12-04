@@ -87,3 +87,28 @@ export async function loadPortal(user: CurrentUser) {
     return { items, scores, kase };
   });
 }
+
+/** Dashboard figures, all read as the signed-in user (an agent sees only their own cases' numbers). */
+export async function loadDashboard(user: CurrentUser) {
+  return withUser(user.id, async (c) => {
+    const cases = (await c.query<{ stage: string; n: string }>(
+      "select stage::text, count(*) n from cases where app.is_company_staff(tenant_id) group by stage")).rows;
+    const items = (await c.query<{ status: string; n: string }>(
+      "select status::text, count(*) n from dispute_items group by status")).rows;
+    const sent = (await c.query<{ day: string; n: string }>(
+      `select d::date::text as day, count(i.id) n
+         from generate_series(current_date - 29, current_date, interval '1 day') d
+         left join dispute_items i on i.actual_sent_at = d::date
+        group by d order by d`)).rows;
+    const scores = (await c.query<{ bureau: string; avg: string; n: string; latest: string }>(
+      "select bureau, round(avg(score)) avg, count(*) n, max(as_of)::text latest from score_snapshots group by bureau order by bureau")).rows;
+    const letters = (await c.query<{ status: string; n: string }>(
+      "select status::text, count(*) n from letters where status <> 'void' group by status")).rows;
+    const toMap = (rows: { n: string }[], key: string) => new Map(rows.map((r) => [(r as Record<string, string>)[key]!, Number(r.n)]));
+    return {
+      cases: toMap(cases, "stage"), items: toMap(items, "status"), letters: toMap(letters, "status"),
+      sent: sent.map((s) => ({ day: s.day, n: Number(s.n) })),
+      scores: scores.map((s) => ({ bureau: s.bureau, avg: Number(s.avg), n: Number(s.n), latest: s.latest })),
+    };
+  });
+}
