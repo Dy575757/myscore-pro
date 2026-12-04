@@ -24,7 +24,8 @@ describe("identifier insertion after AI (AI-5)", () => {
   });
   it("refuses unknown or missing placeholders rather than mailing a broken letter", () => {
     expect(() => insertIdentifiers("{{PASSWORD}}", {})).toThrow(/Unknown placeholder/);
-    expect(() => insertIdentifiers("{{SSN}}", {})).toThrow(/Missing value/);
+    expect(() => insertIdentifiers("{{SSN}}", {}, "secure_insert")).toThrow(/Missing value/);
+    expect(() => insertIdentifiers("{{DOB}}", {})).toThrow(/Missing value/);
   });
 });
 

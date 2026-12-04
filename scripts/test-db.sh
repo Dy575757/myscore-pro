@@ -13,4 +13,7 @@ for f in supabase/tests/[1-9]*.sql; do
   $PSQL -q -d "$DB" -f "$f" 2>&1 | sed -E 's/^psql:[^ ]+ (NOTICE|ERROR):  //'
 done > "${TMPDIR:-/tmp}/msp-db-test.log" 2>&1 || true
 cat "${TMPDIR:-/tmp}/msp-db-test.log"
-grep -q ALL_ACCEPTANCE_TESTS_PASSED "${TMPDIR:-/tmp}/msp-db-test.log"
+expected=$(ls supabase/tests/[1-9]*.sql | wc -l)
+passed=$(grep -c ALL_ACCEPTANCE_TESTS_PASSED "${TMPDIR:-/tmp}/msp-db-test.log" || true)
+echo "SQL suites passed: $passed/$expected"
+[ "$passed" -eq "$expected" ]

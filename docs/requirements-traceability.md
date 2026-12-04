@@ -73,15 +73,15 @@ M5 expansion (16–19) · M6 validation (20–23) · M7 beta (24–27) · M8 lau
 | CP-5 | Monitoring billed separately and voluntary | M4 | `products` | Unit | planned |
 | CP-6 | Archive frees slot; retained access per policy; secure recovery; privacy requests | M4 | privacy service | Integration | planned |
 | **11 AI Disputer** |
-| AI-1 | V2.3 protocol server-side only, versioned, never shipped to client or bureau | M3 | `src/server/ai` | Unit | blocked (V2.3 source) |
+| AI-1 | V2.3 protocol server-side only, versioned, never shipped to client or bureau | M3 | `src/server/ai`, `protocols/manifest.json` | Unit | scaffolded (V2.3 received + hash-verified; activation pending approval) |
 | AI-2 | Parse reports; compare history; suspected vs confirmed discrepancies | M3 | parser | Fixture tests | planned |
-| AI-3 | Choose strongest substantiated grounds; verify legal applicability & recipient address | M3 | strategy + legal library | AI eval suite | planned |
+| AI-3 | Choose strongest substantiated grounds; verify legal applicability & recipient address | M3 | `dispute_strategy`, `src/server/legal/library.ts`, QC | Unit + DB | scaffolded |
 | AI-4 | Agent approves strategy before generation | M3 | `approvals` (strategy) | DB test | scaffolded |
 | AI-5 | Identifiers inserted server-side after AI (AI never sees SSN/DOB) | M3 | `insertIdentifiers` | Unit | done |
-| AI-6 | No signature/enclosure lines unless required; separate mailing checklist | M3 | template | Unit | planned |
+| AI-6 | V2.3 letter structure: header, no signature/enclosures/resolution heading, Sincerely + name; separate agent guide | M3 | QC, `packet.ts` | Unit | done (deterministic checks) |
 | AI-7 | Independent QC blocks unsupported claims, wrong law, wrong recipient, missing authorization | M3 | `src/server/qc` | Unit | scaffolded |
-| AI-8 | Analyze actual bureau responses; no automatic repeat disputes | M3 | responses | Unit | planned |
-| AI-9 | Legal library: FCRA, FDCPA, Reg V, Reg F, CROA, state rules — counsel-reviewed | M3 | `legal_citations` | Counsel review | blocked |
+| AI-8 | Analyze actual bureau responses; no identical repeat disputes | M3 | QC `identical_repeat`, fingerprint index | Unit + DB | scaffolded |
+| AI-9 | Legal library: FCRA, FDCPA, Reg V, Reg F, CROA, state rules — verified + counsel-reviewed | M3 | `legal_citations`, `library.ts` | Unit + DB | scaffolded (30 V2.3 provisions; verification/approval blocked on counsel) |
 | AI-10 | Modes: guided/manual, assisted (default), advanced automation (later, still human-approved) | M3 | tenant setting | Unit | planned |
 | AI-11 | Track model costs per tenant/case; no shared consumer training by default | M3 | `ai_usage` | Unit | scaffolded |
 | **12 Dispute & mailing** |
@@ -90,7 +90,7 @@ M5 expansion (16–19) · M6 validation (20–23) · M7 beta (24–27) · M8 lau
 | ML-3 | Immutable ledger + receipts | M4 | append-only trigger | DB test | done |
 | ML-4 | Optional authorized auto top-up and spending limits | M4 | wallet settings | Unit | planned |
 | ML-5 | Postage rates from provider, not hardcoded ($2.50/$9.50/$12.50 illustrative only) | M4 | `mail_rates` config | Unit | scaffolded |
-| ML-6 | Deadlines computed from actual procedure + receipt date, not a universal 30 days | M4 | `deadlines` | Unit | planned |
+| ML-6 | Deadlines computed from actual procedure + receipt date, not a universal 30 days | M4 | `src/server/tracker/deadlines.ts` | Unit | done |
 | ML-7 | Bulk mail only of individually approved letters | M4 | mail service | DB test | scaffolded |
 | ML-8 | Manual print/mail backup; CFPB escalation only human-authorized & truthful | M4 | mail service | Review | planned |
 | **13 Credit monitoring** |
@@ -134,6 +134,12 @@ M5 expansion (16–19) · M6 validation (20–23) · M7 beta (24–27) · M8 lau
 | TD-3 | Full test pyramid (see test-plan.md) | M1–M6 | CI | CI | scaffolded |
 | TD-4 | Beta: GTP 3–5 → 20 agents; 3–5 external cos + 1 bureau; 25 founding partners | M7 | — | — | planned |
 | TD-5 | Release gates: contracts, legal/security review, beta, support, zero critical defects | M8 | — | Checklist | planned |
+| **Master AI Protocol V2.3** (see protocol-v2.3-mapping.md) |
+| V23-1 | Tracker: 13 statuses, 6 methods, append-only history; submissions/outcomes only from confirmed facts | M3 | `dispute_items`, `dispute_item_events` | DB + unit | done |
+| V23-2 | Issue classification; accurate negatives never disputed; insufficient → information request | M3 | `issue_basis`, QC | DB + unit | done |
+| V23-3 | Statute gate: verified source + date + counsel approval before READY | M3 | `legal_citations`, QC, DB guard | DB + unit | done |
+| V23-4 | Packet readiness labels and file naming | M3 | `packet.ts` | Unit | done |
+| V23-5 | Stage prompt: verbatim protocol + platform adapter, PII redacted, data fenced | M3 | `prompt.ts` | Unit | scaffolded (adapter needs approval) |
 | **Implementation contracts (acceptance)** |
 | IC-1 | Cross-tenant reads fail | M1 | RLS | `supabase/tests/rls.test.sql` | done |
 | IC-2 | Duplicate webhook cannot double charge | M1 | `webhook_events` unique + idempotency | DB + unit test | done |

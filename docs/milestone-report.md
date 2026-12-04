@@ -41,3 +41,30 @@ contracts · Stripe/Anthropic accounts · High Rise GitHub/Supabase/Vercel owner
 ## Known gaps / next up
 Auth + MFA, server authorization layer and audit writer, outbox worker, storage policies, vault-backed identifiers,
 synthetic seed data, CI. Postage figures in the mock are the blueprint's illustrative numbers and are labelled that way.
+
+---
+
+# Update — Master AI Protocol V2.3 integrated (2026-12-04)
+
+## Changed files
+- `protocols/manifest.json` (hash only; text git-ignored), `scripts/protocol-extract.sh`, `scripts/protocol-verify.ts`
+- `src/server/legal/library.ts`: 30 provisions from V2.3 §§05/10/11 + account-type starting points
+- `src/server/qc/index.ts`: V2.3 letter-structure, classification, statute-gate and repeat-dispute rules
+- `src/server/tracker/`: status rules, deadline engine, packet readiness and file names
+- `src/server/ai/`: file-backed protocol source, stage prompt builder + draft platform adapter
+- `src/server/letters/identifiers.ts`: `[XXX-XX-XXXX]` support, offline vs secure-insert modes
+- `supabase/migrations/20261204000002_protocol_v23_tracker.sql`: `legal_citations`, `dispute_items`, `dispute_item_events`, portal view
+- Docs: `protocol-v2.3-mapping.md`, ADR 0007, updates to traceability, open questions, test plan
+
+## Tests (actually run)
+| Suite | Result |
+|-------|--------|
+| Unit | 80 / 80 |
+| SQL (2 suites) | 87 / 87 assertions; runner now fails if any suite fails (checked by breaking one on purpose) |
+| Concurrency | 4 / 4 |
+| `tsc`, `next build` | clean |
+| Protocol hash check (`npm run protocol:verify`) | OK |
+
+## Still blocked
+Activation sign-off for V2.3 and the adapter · counsel verification/approval of the 30 provisions · live AI account ·
+the V1–V6 decisions in open-questions.md.
