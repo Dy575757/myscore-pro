@@ -114,3 +114,47 @@ Tests (actually run): unit 95/95 · SQL 100/100 · concurrency 4/4 · `tsc` clea
   both now come from one function.
 
 Tests (actually run): unit 113/113 · SQL 108/108 · concurrency 4/4 · `tsc` clean · build OK.
+
+---
+
+# Milestone — sign-in, permissions, audit and the five-stage agent workspace (2026-12-04)
+
+You can now sign in and work a whole case on the mock AI with synthetic data.
+
+## What works
+- **Two-step sign-in** for every account (`/login` → `/login/verify`). Codes follow RFC 6238, work once, and lock
+  after 5 wrong tries. Staff pages require the second step. Demo-only helpers: pick a demo account; see the current code.
+- **Permissions on every action.** Pages and server actions re-check the user; the database re-checks with row-level
+  security, stage gates and approval rules. An unassigned agent gets "not found" for another agent's case.
+- **Audit log** (`/agent/audit-log`, company owner): sign-ins, failed codes, every stage change, approval and tracker entry.
+- **Agent workspace** (`/agent/cases/[id]`), the five V2.3 stages:
+  1. Report audit: the mock AI classifies each negative item (confirmed / suspected / insufficient).
+  2. Intake: the client's answer per item, plus identity, authorization and review confirmations.
+  3. Strategy: per-item plan, laws chosen from the account-type list, each with a plain reason; human approval bound to the exact strategy.
+  4. Letters: one per bureau, independent QC, editable (an edit re-runs QC and withdraws approval), final human approval.
+  5. Tracker: actual sent date and method (confirmed by the agent), receipt date, deadline from receipt, results with evidence.
+- **Consumer portal** (`/portal`): the client's own scores and dispute progress, no internal notes.
+
+## Migrations
+- `20261204000006_agent_workspace.sql`: report accounts, audit findings, intake, strategies, recipient directory,
+  sign-in factors; strategy approvals; `case_stage_guard`; tracker submission guard; column-level write grants.
+- `20261204000007_audit_writer_letter_qc.sql`: `app.audit()`, letter QC results/recipient/round, colleague names.
+
+## Tests (actually run)
+Unit 127/127 · SQL 143/143 across 3 suites · concurrency 4/4 · `tsc` clean · build OK ·
+end-to-end click-through `tests/e2e/agent-flow.mjs` passed (17 checks, real browser against the built app and local Postgres).
+
+## How to run it locally
+```
+PSQL="sudo -u postgres psql" npm run db:setup -- --demo
+npm run build && APP_MODE=demo DATABASE_URL=postgres://postgres:postgres@localhost:5432/msp_dev npm start
+```
+Then open `/login`, choose "Casey Brooks (credit agent)", enter the code shown, and open Jordan Sample's case.
+
+## Honest limits
+- The AI is a **mock**: fixed rules, not a model. Its output is labelled as such everywhere it appears.
+- The recipient addresses are **demo values** and are marked unverified; they must be checked before any real mailing.
+- The first sign-in factor is a demo account picker. Production needs Supabase Auth connected (credentials needed).
+- The AI pipeline refuses to run unless the approved V2.3 text is present on the server (`protocols/`, git-ignored);
+  a fresh clone without it shows a clear "protocol unavailable" error rather than running without the protocol.
+- Mail sending, PDFs and identifier insertion at print time are not wired into the workspace yet (backlog).

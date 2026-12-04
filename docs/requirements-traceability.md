@@ -30,7 +30,7 @@ M5 expansion (16–19) · M6 validation (20–23) · M7 beta (24–27) · M8 lau
 | PR-4 | All tiers include core AI, audit, letters, tracker, portal; higher tiers add features via entitlements | M2 | `entitlements` | Unit | planned |
 | **04 Architecture** |
 | AR-1 | Next.js + TS + Tailwind; Supabase Postgres/Auth/private storage | M1 | repo | Build | scaffolded |
-| AR-2 | Tenant-scoped RLS + server-side authorization | M1 | migrations, `src/lib/authz` | Isolation tests | scaffolded |
+| AR-2 | Tenant-scoped RLS + server-side authorization | M1 | migrations; `src/server/db.ts` `withUser` (queries run as `authenticated` with RLS) | SQL suites + E2E (unassigned agent gets 404) | done (local Postgres; Supabase deploy pending) |
 | AR-3 | Background jobs via transactional outbox; idempotency keys; signed webhooks | M1 | `outbox`, `idempotency_keys`, `src/lib/webhooks` | Unit + DB | scaffolded |
 | AR-4 | Secrets in vault, never in repo; separate dev/staging/prod | M1 | env config | CI secret scan | scaffolded |
 | AR-5 | Versioned migrations | M1 | `supabase/migrations` | CI apply | scaffolded |
@@ -41,7 +41,7 @@ M5 expansion (16–19) · M6 validation (20–23) · M7 beta (24–27) · M8 lau
 | RO-3 | Bureau sees aggregates only (no consumer rows) | M1 | RLS + views | Isolation test | scaffolded |
 | RO-4 | Owner-configurable approval permissions; human review step cannot be disabled | M3 | approvals | DB constraint test | scaffolded |
 | RO-5 | Assigned-case access, least privilege, immediate revocation | M1 | RLS on `cases` | Isolation test | scaffolded |
-| RO-6 | Audit every privileged action | M1 | `audit_events` (append-only) | DB test | scaffolded |
+| RO-6 | Audit every privileged action | M1 | `audit_events` (append-only); `app.audit` stamps the actor from the session; `src/server/audit.ts` rejects PII keys | DB test + E2E (owner audit log) | done for sign-in and every workflow action |
 | **06 Super admin** |
 | SA-1 | MRR/ARR, revenue/costs, companies, agents, capacity, retention, AI usage, tech success dashboard | M2 | admin app | E2E | planned |
 | SA-2 | Manage subscriptions, custom contracts, comps, grandfathering, promos, bureau commissions | M2 | admin | Unit | planned |
@@ -60,7 +60,7 @@ M5 expansion (16–19) · M6 validation (20–23) · M7 beta (24–27) · M8 lau
 | CD-5 | Fee states tracked separately: contracted, legally earned, collected, refunded, outstanding | M2 | `consumer_fee_ledger.state` | Unit | scaffolded |
 | CD-6 | Leaderboard by quality metrics; never deletion volume | M2 | analytics | Review | planned |
 | **09 Agent workflow** |
-| AG-1 | Five stages: activation → intake → strategic analysis (agent approval) → letter generation (QC + final human approval) → tracker | M3 | `cases.stage` state machine | Unit | scaffolded |
+| AG-1 | Five stages: activation → intake → strategic analysis (agent approval) → letter generation (QC + final human approval) → tracker | M3 | `cases.stage` + `app.case_stage_guard`; `src/server/workflow/case.ts`; `/agent/cases/[id]` | SQL `30_agent_workspace.sql` + E2E `tests/e2e/agent-flow.mjs` | done on mock AI and demo data |
 | AG-2 | Case history, tasks, response analysis, earnings, education | M3 | agent app | E2E | planned |
 | AG-3 | One-click authorized report import + refresh mandatory at launch; manual upload fallback | M3 | monitoring adapter | Integration | blocked (provider) |
 | AG-4 | Mask sensitive identifiers in UI and logs | M1 | `src/lib/mask.ts` | Unit | done |
@@ -69,21 +69,21 @@ M5 expansion (16–19) · M6 validation (20–23) · M7 beta (24–27) · M8 lau
 | CP-1 | Mobile enrollment link/QR with attribution | M4 | portal | E2E | planned |
 | CP-2 | Identity verification, disclosures, e-sign, consent, cancellation period, save/resume | M4 | portal + e-sign provider | Integration | blocked (legal templates, IDV provider) |
 | CP-3 | Three-bureau scores with source/model/date | M4 | `score_snapshots` | Unit | scaffolded |
-| CP-4 | Progress, messages, notifications, mail tracking, final journey report | M4 | portal | E2E | planned |
+| CP-4 | Progress, messages, notifications, mail tracking, final journey report | M4 | `/portal` (own tracker via `my_dispute_items`) | E2E | partial (progress view only) |
 | CP-5 | Monitoring billed separately and voluntary | M4 | `products` | Unit | planned |
 | CP-6 | Archive frees slot; retained access per policy; secure recovery; privacy requests | M4 | privacy service | Integration | planned |
 | **11 AI Disputer** |
 | AI-1 | V2.3 protocol server-side only, versioned, never shipped to client or bureau | M3 | `src/server/ai`, `protocols/manifest.json` | Unit | scaffolded (V2.3 received + hash-verified; activation pending approval) |
 | AI-2 | Parse reports; compare history; suspected vs confirmed discrepancies | M3 | parser | Fixture tests | planned |
 | AI-3 | Choose strongest substantiated grounds; verify legal applicability & recipient address | M3 | `dispute_strategy`, `src/server/legal/library.ts`, QC | Unit + DB | scaffolded |
-| AI-4 | Agent approves strategy before generation | M3 | `approvals` (strategy) | DB test | scaffolded |
+| AI-4 | Agent approves strategy before generation | M3 | `strategies` + strategy approvals bound to content hash | SQL + E2E | done |
 | AI-5 | Identifiers inserted server-side after AI (AI never sees SSN/DOB) | M3 | `insertIdentifiers` | Unit | done |
 | AI-6 | V2.3 letter structure: header, no signature/enclosures/resolution heading, Sincerely + name; separate agent guide | M3 | QC, `packet.ts` | Unit | done (deterministic checks) |
 | AI-7 | Independent QC blocks unsupported claims, wrong law, wrong recipient, missing authorization | M3 | `src/server/qc` | Unit | scaffolded |
 | AI-8 | Analyze actual bureau responses; no identical repeat disputes | M3 | QC `identical_repeat`, fingerprint index | Unit + DB | scaffolded |
 | AI-9 | Legal library: FCRA, FDCPA, Reg V, Reg F, CROA, state rules — verified against official text; approved with each letter (owner decision C1) | M3 | `legal_citations`, `library.ts` | Unit + DB | scaffolded (30 V2.3 provisions; verification/approval blocked on counsel) |
 | AI-10 | Modes: guided/manual, assisted (default), advanced automation (later, still human-approved) | M3 | tenant setting | Unit | planned |
-| AI-11 | Track model costs per tenant/case; no shared consumer training by default | M3 | `ai_usage` | Unit | scaffolded |
+| AI-11 | Track model costs per tenant/case; no shared consumer training by default | M3 | `ai_usage` row per AI call (`callAi`) | Code review; cost is 0 for the mock until a rate card exists | scaffolded |
 | **12 Dispute & mailing** |
 | ML-1 | Prepaid wallet, 1 credit = $1; configurable packages/prices/margin; no included postage | M4 | `wallet_ledger` | DB test | scaffolded |
 | ML-2 | Atomic reserve → settle on provider acceptance → release eligible failures; no duplicates | M4 | `wallet_reserve/settle/release` | Concurrency test | done (DB layer) |
@@ -120,7 +120,7 @@ M5 expansion (16–19) · M6 validation (20–23) · M7 beta (24–27) · M8 lau
 | PM-3 | Phasing: P1 core; P2 funding/rebuilding; P3 auto/student/financial; P4 tax/accounting/native | — | backlog | — | planned |
 | **18 Security & compliance** |
 | SC-1 | Encryption at rest/in transit; field-level for SSN/DOB | M1 | pgcrypto/Vault | Review | scaffolded |
-| SC-2 | Mandatory MFA for all staff roles | M1 | auth middleware | E2E | planned |
+| SC-2 | Mandatory MFA for all staff roles | M1 | `src/server/auth/*` (RFC 6238 TOTP, signed session, aal2 required for staff) | Unit (RFC vectors) + E2E (wrong code refused) | done for demo/local; production swaps first factor to Supabase Auth (ADR 0011) |
 | SC-3 | Private storage buckets, signed URLs, short TTL | M1 | storage policy | Integration | planned |
 | SC-4 | Privacy: retention, export, delete; vendor assessments | M4 | privacy | Integration | planned |
 | SC-5 | Tokenized payments (Stripe) — no card data stored | M2 | billing | Review | scaffolded (mock) |

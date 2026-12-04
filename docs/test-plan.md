@@ -19,3 +19,12 @@
 **Current results (2026-12-04, after owner decisions):** 113/113 unit tests, 108/108 SQL assertions across 2 suites,
 4/4 concurrency tests, 30/30 provisions verified live against official text, `tsc --noEmit` clean, `next build` succeeds.
 No CI is configured yet (needs the High Rise GitHub org).
+
+## Agent workspace and sign-in (added 2026-12-04)
+| Area | Test | How to run |
+|------|------|-----------|
+| TOTP | RFC 4226/6238 vectors, single use, drift, malformed codes | `npm test` (`tests/auth.test.ts`) |
+| Session | Tamper (aal1→aal2), wrong secret, expiry | `npm test` |
+| Mock AI pipeline | Audit → strategy → letters through the real request builder, validator and QC; letters pass QC | `npm test` (`tests/mock-ai-pipeline.test.ts`) |
+| DB gates | Stage order and preconditions, strategy hash binding, column-level writes, forged confirmation, audit actor | `npm run test:db` (`30_agent_workspace.sql`) |
+| End to end | Sign-in (wrong code refused), all five stages, QC block on edit, unassigned agent 404, consumer portal, owner audit log | `npm run db:setup -- --demo`, start app, `BASE_URL=… npm run e2e` |
