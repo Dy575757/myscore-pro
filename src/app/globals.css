@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+@theme {
+  --color-evergreen: #09271D;
+  --color-evergreen-deep: #061A13;
+  --color-gold: #D9BD80;
+  --color-obsidian: #0B0B0D;
+  --color-platinum: #E5E4E2;
+  --color-emerald-glow: #3DDC97;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+:root {
+  --bg: #061A13; --surface: #09271D; --text: #F2F0EA; --muted: #B9C4BE; --accent: #D9BD80;
+}
+
+html, body { background: var(--bg); color: var(--text); }
+
+.glass {
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+  backdrop-filter: blur(14px);
+  border-radius: 1rem;
+}
+
+.gauge-arc { transition: stroke-dashoffset 1.2s cubic-bezier(.2,.8,.2,1); }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
