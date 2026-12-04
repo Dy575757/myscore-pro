@@ -20,6 +20,7 @@ export default async function Home() {
         <p className="text-gold text-sm tracking-[0.2em] uppercase">{BRAND.poweredBy}</p>
         <h1 className="text-4xl sm:text-5xl font-bold">{BRAND.product}</h1>
         <p className="text-lg text-[var(--muted)]">{BRAND.tagline}</p>
+        <a href="/login" className="inline-block mt-4 rounded-lg bg-gold text-evergreen-deep px-4 py-2 text-sm font-semibold">Sign in to the workspace</a>
       </header>
 
       <section aria-labelledby="scores" className="space-y-4">

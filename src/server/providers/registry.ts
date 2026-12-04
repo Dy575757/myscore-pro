@@ -1,5 +1,6 @@
 import { type AppEnv, type ProviderName, liveDecision, readEnv } from "@/lib/env";
-import { createMockMail, mockAi, mockMonitoring, mockPayments } from "./mock";
+import { createMockMail, mockMonitoring, mockPayments } from "./mock";
+import { mockDisputeAi } from "./mock-dispute-ai";
 import type { AiProvider, MailProvider, MonitoringProvider, PaymentsProvider } from "./types";
 
 /**
@@ -22,7 +23,7 @@ export function getProviders(env: AppEnv = readEnv()): Providers {
   return {
     mail: pick("mail", createMockMail(), env),
     monitoring: pick("monitoring", mockMonitoring, env),
-    ai: pick("anthropic", mockAi, env),
+    ai: pick("anthropic", mockDisputeAi, env),
     payments: pick("stripe", mockPayments, env),
   };
 }
