@@ -56,15 +56,31 @@ select pg_temp.item('prepared', 'insufficient', 'information_request', 'cra|5555
 select pg_temp.check(true, 'insufficient info allowed as an information request');
 select pg_temp.expect_error($$insert into dispute_items (tenant_id, case_id, round, phase, recipient, recipient_type, account_ref_masked, item_type, disputed_fact, basis, strategy, fingerprint, protocol_version) values ('00000000-0000-0000-0000-0000000000a0','00000000-0000-0000-0000-0000000ca5a1',1,1,'Equifax','cra','4111111111111111','x','y','confirmed','factual','fp-x','2.3.0')$$, 'account_ref_masked');
 
+-- Account-type laws: each item may cite only laws for its type of negative account
+select pg_temp.check((select count(*) from account_type_citations) > 0, 'account-type law map is seeded');
+select pg_temp.expect_error($$insert into dispute_items (tenant_id, case_id, round, phase, recipient, recipient_type, item_type, disputed_fact, basis, strategy, fingerprint, citation_ids, protocol_version) values ('00000000-0000-0000-0000-0000000000a0','00000000-0000-0000-0000-0000000ca5a1',1,2,'Equifax','cra','inquiry','x','confirmed','factual','cra|inq','{15usc1681c-c}','2.3.0')$$, 'tracker_citation_not_for_account_type');
+select pg_temp.expect_error($$insert into dispute_items (tenant_id, case_id, round, phase, recipient, recipient_type, item_type, disputed_fact, basis, strategy, fingerprint, protocol_version) values ('00000000-0000-0000-0000-0000000000a0','00000000-0000-0000-0000-0000000ca5a1',1,2,'Equifax','cra','funding','x','confirmed','factual','cra|fund','2.3.0')$$, 'dispute_items_item_type_check');
+insert into dispute_items (tenant_id, case_id, round, phase, recipient, recipient_type, item_type, disputed_fact, basis, strategy, fingerprint, citation_ids, protocol_version)
+  values ('00000000-0000-0000-0000-0000000000a0','00000000-0000-0000-0000-0000000ca5a1',1,2,'Equifax','cra','inquiry','Unauthorized inquiry','suspected','investigation_challenge','cra|inq-ok','{15usc1681b,15usc1681i-a1}','2.3.0');
+select pg_temp.check(true, 'inquiry item may cite permissible-purpose and reinvestigation laws');
+select pg_temp.expect_error($$update dispute_items set citation_ids = '{15usc1692g}' where fingerprint = 'cra|inq-ok'$$, 'tracker_citation_not_for_account_type');
+
 -- 12 CFR § 1022.43: no furnisher-direct items; restricted provisions never cited
 select pg_temp.expect_error($$insert into dispute_items (tenant_id, case_id, round, phase, recipient, recipient_type, item_type, disputed_fact, basis, strategy, fingerprint, protocol_version) values ('00000000-0000-0000-0000-0000000000a0','00000000-0000-0000-0000-0000000ca5a1',1,2,'Fixture Bank','furnisher','late_payment','x','confirmed','factual','furn|1','2.3.0')$$, 'dispute_items_no_furnisher_direct');
-select pg_temp.expect_error($$insert into dispute_items (tenant_id, case_id, round, phase, recipient, recipient_type, item_type, disputed_fact, basis, strategy, fingerprint, citation_ids, protocol_version) values ('00000000-0000-0000-0000-0000000000a0','00000000-0000-0000-0000-0000000ca5a1',1,2,'Equifax','cra','late_payment','x','confirmed','factual','cra|9','{15usc1681s-2-a8}','2.3.0')$$, 'tracker_cro_restricted_citation');
+select pg_temp.expect_error($$insert into dispute_items (tenant_id, case_id, round, phase, recipient, recipient_type, item_type, disputed_fact, basis, strategy, fingerprint, citation_ids, protocol_version) values ('00000000-0000-0000-0000-0000000000a0','00000000-0000-0000-0000-0000000ca5a1',1,2,'Equifax','cra','late_payment','x','confirmed','factual','cra|9','{15usc1681s-2-a8}','2.3.0')$$, 'tracker_citation_not_for_account_type');
+select pg_temp.check(not exists (select 1 from account_type_citations a join legal_citations l on l.id = a.citation_id where l.cro_restricted), 'no account type maps to a direct-dispute provision');
+-- the CRO guard still blocks restricted provisions on its own (account-type check bypassed to test it)
+alter table dispute_items disable trigger dispute_items_account_laws;
+select pg_temp.expect_error($$insert into dispute_items (tenant_id, case_id, round, phase, recipient, recipient_type, item_type, disputed_fact, basis, strategy, fingerprint, citation_ids, protocol_version) values ('00000000-0000-0000-0000-0000000000a0','00000000-0000-0000-0000-0000000ca5a1',1,2,'Equifax','cra','late_payment','x','confirmed','factual','cra|9b','{15usc1681s-2-a8}','2.3.0')$$, 'tracker_cro_restricted_citation');
+alter table dispute_items enable trigger dispute_items_account_laws;
 
 -- Statute gate: ready requires verified + approved + applicable citations
 create temp table t as select pg_temp.item('prepared') as id;
 select pg_temp.expect_error($$update dispute_items set status = 'ready' where id = (select id from t)$$, 'tracker_unverified_citation');
 update legal_citations set verified_at = current_date, verifier = 'system:statute-verifier' where id in ('15usc1681i-a1','15usc1692g');
-select pg_temp.expect_error($$update dispute_items set status = 'ready', citation_ids = '{15usc1692g}' where id = (select id from t)$$, 'tracker_unverified_citation');
+select pg_temp.expect_error($$update dispute_items set status = 'ready', citation_ids = '{15usc1692g}' where id = (select id from t)$$, 'tracker_citation_not_for_account_type');
+-- right account type, wrong recipient: § 1692g fits a collection but governs collectors, not bureaus
+select pg_temp.expect_error($$insert into dispute_items (tenant_id, case_id, round, phase, recipient, recipient_type, item_type, disputed_fact, basis, strategy, fingerprint, citation_ids, protocol_version, status) values ('00000000-0000-0000-0000-0000000000a0','00000000-0000-0000-0000-0000000ca5a1',1,2,'Equifax','cra','collection','x','confirmed','factual','cra|col-r','{15usc1692g}','2.3.0','ready')$$, 'tracker_unverified_citation');
 update dispute_items set status = 'ready' where id = (select id from t);
 select pg_temp.check((select status from dispute_items where id = (select id from t)) = 'ready', 'ready once citation is verified and applicable; no separate counsel step');
 
@@ -132,12 +148,12 @@ select pg_temp.check(app.letter_is_approved('00000000-0000-0000-0000-0000000001e
 
 -- RLS: assigned agent sees items; other tenant and consumer-other do not; consumer sees own via view
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000a2');
-select pg_temp.check((select count(*) from dispute_items) = 4, 'assigned agent sees case items');
+select pg_temp.check((select count(*) from dispute_items) = 5, 'assigned agent sees case items');
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000c1');
 select pg_temp.check((select count(*) from dispute_items) = 0, 'other tenant sees no items');
 select pg_temp.check((select count(*) from dispute_item_events) = 0, 'other tenant sees no item history');
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000e1');
-select pg_temp.check((select count(*) from my_dispute_items) = 4, 'consumer sees own tracker rows through the portal view');
+select pg_temp.check((select count(*) from my_dispute_items) = 5, 'consumer sees own tracker rows through the portal view');
 select pg_temp.as_service();
 
 \o

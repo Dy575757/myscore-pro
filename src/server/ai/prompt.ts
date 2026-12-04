@@ -1,4 +1,5 @@
 import { redactPii } from "@/lib/mask";
+import { applicableCitations, type ItemFacts } from "@/server/legal/selection";
 
 /**
  * Builds the model request for one protocol stage.
@@ -36,9 +37,29 @@ export type StageRequest = {
   stage: Stage;
   round: number;
   caseData: string;              // report text, confirmed intake, prior results — already authorized
-  approvedCitations: { id: string; label: string }[];
+  /** Dispute items; each gets only the laws that fit its account type and recipient. */
+  items?: { itemId: string; facts: ItemFacts }[];
+  /** Case-wide citations (e.g. for the audit stage). */
+  approvedCitations?: { id: string; label: string }[];
   approvedStrategy?: string;     // required for "letters"
 };
+
+/** The per-item allow-list, computed by code. The same map validates the model's output. */
+export function allowedCitationsByItem(items: { itemId: string; facts: ItemFacts }[]): Map<string, Set<string>> {
+  return new Map(items.map((i) => [i.itemId, new Set(applicableCitations(i.facts).citations.map((c) => c.id))]));
+}
+
+function renderCitations(req: StageRequest): string {
+  const lines: string[] = [];
+  for (const c of req.approvedCitations ?? []) lines.push(`${c.id}: ${c.label}`);
+  for (const item of req.items ?? []) {
+    const { citations } = applicableCitations(item.facts);
+    lines.push(`ITEM ${item.itemId} (${item.facts.accountType} → ${item.facts.recipientType}); cite only these for this item:`);
+    if (citations.length === 0) lines.push("  (none: request verification or information instead of citing law)");
+    for (const c of citations) lines.push(`  ${c.id}: ${c.label}`);
+  }
+  return lines.join("\n");
+}
 
 export function buildStageRequest(protocol: { version: string; text: string }, req: StageRequest): { system: string; prompt: string } {
   if (req.stage === "letters" && !req.approvedStrategy)
@@ -50,7 +71,7 @@ export function buildStageRequest(protocol: { version: string; text: string }, r
     `ROUND: ${req.round}`,
     `PROTOCOL VERSION: ${protocol.version}`,
     `OUTPUT: ${req.stage}_v1`,
-    `<approved_citations>\n${req.approvedCitations.map((c) => `${c.id}: ${c.label}`).join("\n")}\n</approved_citations>`,
+    `<approved_citations>\n${renderCitations(req)}\n</approved_citations>`,
     req.approvedStrategy ? `<approved_strategy>\n${req.approvedStrategy}\n</approved_strategy>` : "",
     `<case_data>\n${caseData}\n</case_data>`,
   ].filter(Boolean).join("\n\n");

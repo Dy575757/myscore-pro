@@ -101,3 +101,16 @@ Allowed uscode.house.gov and www.ecfr.gov on your Default cloud environment, whi
 - ADR 0009 records the decision and the accepted risk.
 
 Tests (actually run): unit 95/95 · SQL 100/100 · concurrency 4/4 · `tsc` clean · build OK.
+
+---
+
+# Update — laws applied per negative-account type (2026-12-04)
+- `src/server/legal/selection.ts` picks each item's applicable laws from account type, recipient, round and facts.
+- `src/server/ai/prompt.ts` lists those laws per item. `src/server/ai/output.ts` validates the model's JSON and
+  rejects any law outside the item's list, or any law without a reason.
+- QC rule `citation_not_for_account_type`. Migration `20261204000005_account_type_laws.sql` adds
+  `account_type_citations` (seeded from the same code) and an item-type check.
+- A test that compares the database map with the code caught a real mismatch (reinsertion items in later rounds);
+  both now come from one function.
+
+Tests (actually run): unit 113/113 · SQL 108/108 · concurrency 4/4 · `tsc` clean · build OK.

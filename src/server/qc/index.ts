@@ -41,6 +41,8 @@ export type Claim = {
   fingerprint?: string;
   /** Verification/information request rather than an allegation (allowed when evidence is insufficient). */
   informationRequest?: boolean;
+  /** Laws that fit this item's account type and recipient, computed by code (src/server/legal/selection.ts). */
+  allowedCitationIds?: string[];
 };
 
 export type LetterDraft = {
@@ -113,6 +115,8 @@ export function runQc(letter: LetterDraft, ctx: QcContext): { pass: boolean; fin
 
     // §05 statute selection gate; §10 verify official text and record source/date.
     for (const cid of c.citationIds) {
+      if (c.allowedCitationIds && !c.allowedCitationIds.includes(cid))
+        block("citation_not_for_account_type", `Item ${n} cites ${cid}, which is not an applicable law for this account type and recipient.`);
       const law = ctx.legalLibrary.find((l) => l.id === cid);
       if (!law) { block("unknown_citation", `Item ${n} cites ${cid}, which is not in the legal library.`); continue; }
       if (!law.verifiedAt) block("unverified_citation", `Item ${n} cites ${law.label}, whose current official text has not been verified and dated.`);

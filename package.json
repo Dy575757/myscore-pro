@@ -12,7 +12,8 @@
     "test:db": "scripts/test-db.sh",
     "test:concurrency": "vitest run --config vitest.db.config.ts",
     "protocol:verify": "tsx scripts/protocol-verify.ts",
-    "legal:verify": "NODE_USE_ENV_PROXY=1 tsx scripts/legal-verify.ts"
+    "legal:verify": "NODE_USE_ENV_PROXY=1 tsx scripts/legal-verify.ts",
+    "legal:seed-account-types": "tsx scripts/account-laws-seed.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",

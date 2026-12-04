@@ -16,6 +16,6 @@
 | Security | External firm | Independent pen test | M6 | before launch |
 | Regression | All of the above | CI gate | — | every PR |
 
-**Current results (2026-12-04, after owner decisions):** 95/95 unit tests, 100/100 SQL assertions across 2 suites,
+**Current results (2026-12-04, after owner decisions):** 113/113 unit tests, 108/108 SQL assertions across 2 suites,
 4/4 concurrency tests, 30/30 provisions verified live against official text, `tsc --noEmit` clean, `next build` succeeds.
 No CI is configured yet (needs the High Rise GitHub org).

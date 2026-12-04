@@ -42,7 +42,9 @@ These block specific work. Everything else proceeds on mocks. Nothing here has b
 |---|----------|
 | C1 | **No separate counsel approval of the laws.** The agent's final approval of each letter approves the laws it cites and records the exact text version. A later change in the law's text, or in the letter's citations, voids the approval (ADR 0009). |
 
+| C2 | **Human final approval stays.** The AI applies the specific laws for each negative-account type (ADR 0010); the agent approves the strategy and each final letter. |
+
 ## Still open
 | # | Question |
 |---|----------|
-| C2 | **Human final approval.** The AI drafts strategies and letters and code checks every V2.3 rule. The blueprint (§05) and V2.3 (§05) still require an agent's approval of the strategy and the final letter, and under C1 that approval now also covers the cited laws. Unchanged unless you say otherwise. |
+| S1 | **State law and servicing rules.** V2.3 §05 says to assess servicing, bankruptcy and state rules for student loans, repossessions and bankruptcies. Which states do you operate in first? Those rules would be added to the library and verified like the federal ones. |

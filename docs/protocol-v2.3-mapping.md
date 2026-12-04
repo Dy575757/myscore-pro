@@ -27,7 +27,7 @@ V2.3 is written for a chat assistant that shows menus and keeps a conversation. 
 | §04 Intake; no full SSN/passwords/ID in chat; consumer reviews facts | Placeholders + `redactPii`; checklist `consumer_review`, `signature` | protocol-v23 |
 | §04 Secondary bureau freeze checklist (§ 1681c-1(i)) | Library `secondary_freeze`; intake UI (backlog) | library |
 | §05 Strategy types, Options A–D, per-letter approval | `dispute_strategy` enum; strategy approval (`approvals.kind = strategy`) | 10_acceptance |
-| §05 Account-specific starting points | `STARTING_POINTS` in `src/server/legal/library.ts` | protocol-v23 |
+| §05 Account-specific starting points | `applicableCitations` picks each item's laws from its account type, recipient, round and facts; the AI is shown only those and its picks are validated (`src/server/ai/output.ts`); QC and the DB (`account_type_citations`) enforce the same bound | account-laws, 20_tracker |
 | §05/§10 Statute gate: verify official text, record source and date, block readiness otherwise | Automated verifier (`npm run legal:verify`) against OLRC USLM + eCFR; `legal_citations` source, version, text hash; QC `unverified_citation`; DB `tracker_unverified_citation` | statute-verifier, qc, 20_tracker |
 | §05 Identity theft only when genuine | QC `identity_theft_unsupported` | qc |
 | §06 Letter structure: header with [XXX-XX-XXXX] + DOB for bureaus; collector letters omit SSN/DOB | QC `header_missing_*`, `collector_sensitive_identifiers`; SSN filled from vault at render (blueprint method) | qc, protocol-v23 |

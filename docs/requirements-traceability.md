@@ -140,6 +140,7 @@ M5 expansion (16–19) · M6 validation (20–23) · M7 beta (24–27) · M8 lau
 | V23-3 | Statute gate: verified source + date before READY; the agent's letter approval approves and snapshots the cited laws | M3 | `legal_citations`, QC, DB guard | DB + unit | done |
 | V23-4 | Packet readiness labels and file naming | M3 | `packet.ts` | Unit | done |
 | V23-5 | Stage prompt: verbatim protocol + platform adapter, PII redacted, data fenced | M3 | `prompt.ts` | Unit | scaffolded (adapter needs approval) |
+| V23-6 | AI applies the specific laws for each negative account type; picks outside the item's allow-list rejected (code, QC, DB) | M3 | `selection.ts`, `output.ts`, `account_type_citations` | Unit + DB | done |
 | **Implementation contracts (acceptance)** |
 | IC-1 | Cross-tenant reads fail | M1 | RLS | `supabase/tests/rls.test.sql` | done |
 | IC-2 | Duplicate webhook cannot double charge | M1 | `webhook_events` unique + idempotency | DB + unit test | done |
