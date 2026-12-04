@@ -13,14 +13,18 @@
     "test:concurrency": "vitest run --config vitest.db.config.ts",
     "protocol:verify": "tsx scripts/protocol-verify.ts",
     "legal:verify": "NODE_USE_ENV_PROXY=1 tsx scripts/legal-verify.ts",
-    "legal:seed-account-types": "tsx scripts/account-laws-seed.ts"
+    "legal:seed-account-types": "tsx scripts/account-laws-seed.ts",
+    "db:setup": "scripts/db-setup.sh",
+    "e2e": "node tests/e2e/agent-flow.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
     "fflate": "^0.8.3",
     "next": "^16.5.0",
+    "pg": "^8.23.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "server-only": "^0.0.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -29,7 +33,6 @@
     "@types/pg": "^8.23.1",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "pg": "^8.23.1",
     "postcss": "^8.5.34",
     "tailwindcss": "^4.3.5",
     "tsx": "^4.23.15",
