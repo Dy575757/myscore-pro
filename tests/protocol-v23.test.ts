@@ -15,9 +15,9 @@ describe("legal library (V2.3 §05, §10, §11)", () => {
     for (const ids of Object.values(STARTING_POINTS)) for (const id of ids)
       expect(PROTOCOL_LIBRARY.some((e) => e.id === id), id).toBe(true);
   });
-  it("every provision is verified against official text; counsel approval is still separate", () => {
+  it("every provision is verified against official text (laws are approved with each letter)", () => {
     expect(PROTOCOL_LIBRARY.every((e) => e.verifiedAt !== null && e.sourceUrl !== null)).toBe(true);
-    expect(PROTOCOL_LIBRARY.every((e) => !e.approved)).toBe(true);
+    expect(PROTOCOL_LIBRARY.some((e) => "approved" in e)).toBe(false);
   });
   it("filters starting points by recipient duties", () => {
     expect(startingPoints("collection", "cra").map((e) => e.id)).toEqual(["15usc1681e-b", "15usc1681i-a1"]);

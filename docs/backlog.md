@@ -29,7 +29,7 @@ Ordered by milestone. Each item lists requirement IDs (see [requirements-traceab
 - ⛔ Load V2.3 protocol — Q1
 - Report parser (provider format ⛔ Q4) + manual upload; history comparison; suspected vs confirmed — AI-2
 - Strategy generation + agent approval; letter generation; QC; final approval — AI-3, AI-4, AI-6
-- ⛔ Legal library from counsel — Q2
+- ✅ Legal library verified against official text (automated); laws approved with each letter — Q2, C1
 - Response analysis; no auto-repeat — AI-8
 - AI eval suite incl. prompt-injection fixtures; cost tracking — AI-11
 - Modes: guided / assisted (default) / advanced — AI-10

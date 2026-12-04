@@ -81,7 +81,7 @@ M5 expansion (16–19) · M6 validation (20–23) · M7 beta (24–27) · M8 lau
 | AI-6 | V2.3 letter structure: header, no signature/enclosures/resolution heading, Sincerely + name; separate agent guide | M3 | QC, `packet.ts` | Unit | done (deterministic checks) |
 | AI-7 | Independent QC blocks unsupported claims, wrong law, wrong recipient, missing authorization | M3 | `src/server/qc` | Unit | scaffolded |
 | AI-8 | Analyze actual bureau responses; no identical repeat disputes | M3 | QC `identical_repeat`, fingerprint index | Unit + DB | scaffolded |
-| AI-9 | Legal library: FCRA, FDCPA, Reg V, Reg F, CROA, state rules — verified + counsel-reviewed | M3 | `legal_citations`, `library.ts` | Unit + DB | scaffolded (30 V2.3 provisions; verification/approval blocked on counsel) |
+| AI-9 | Legal library: FCRA, FDCPA, Reg V, Reg F, CROA, state rules — verified against official text; approved with each letter (owner decision C1) | M3 | `legal_citations`, `library.ts` | Unit + DB | scaffolded (30 V2.3 provisions; verification/approval blocked on counsel) |
 | AI-10 | Modes: guided/manual, assisted (default), advanced automation (later, still human-approved) | M3 | tenant setting | Unit | planned |
 | AI-11 | Track model costs per tenant/case; no shared consumer training by default | M3 | `ai_usage` | Unit | scaffolded |
 | **12 Dispute & mailing** |
@@ -137,7 +137,7 @@ M5 expansion (16–19) · M6 validation (20–23) · M7 beta (24–27) · M8 lau
 | **Master AI Protocol V2.3** (see protocol-v2.3-mapping.md) |
 | V23-1 | Tracker: 13 statuses, 6 methods, append-only history; submissions/outcomes only from confirmed facts | M3 | `dispute_items`, `dispute_item_events` | DB + unit | done |
 | V23-2 | Issue classification; accurate negatives never disputed; insufficient → information request | M3 | `issue_basis`, QC | DB + unit | done |
-| V23-3 | Statute gate: verified source + date + counsel approval before READY | M3 | `legal_citations`, QC, DB guard | DB + unit | done |
+| V23-3 | Statute gate: verified source + date before READY; the agent's letter approval approves and snapshots the cited laws | M3 | `legal_citations`, QC, DB guard | DB + unit | done |
 | V23-4 | Packet readiness labels and file naming | M3 | `packet.ts` | Unit | done |
 | V23-5 | Stage prompt: verbatim protocol + platform adapter, PII redacted, data fenced | M3 | `prompt.ts` | Unit | scaffolded (adapter needs approval) |
 | **Implementation contracts (acceptance)** |

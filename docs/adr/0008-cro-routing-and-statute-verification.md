@@ -19,9 +19,9 @@ be ineffective. Decision:
   each provision it confirms the section and every cited subdivision exist and aren't repealed. It records the source
   URL, currency point, date and a SHA-256 of the provision's text (editorial notes excluded).
 - Its output is `src/server/legal/verifications.json` (read by the library) and `supabase/seed/legal_citations.sql`
-  (upsert). If the text hash changes, the seed clears counsel approval so the provision is re-reviewed.
+  (upsert). If the text hash changes, letter approvals that cited the provision are voided (ADR 0009).
 - Where OLRC hasn't tagged a section's subsections (e.g. § 1681c-1), the verifier finds the subsection by walking the
   top-level markers at the "(a)" indent level, and records that it did so.
 - Verification confirms the text is current. It doesn't decide whether a provision fits a case; that stays with
-  strategy, QC and the agent. Counsel approval stays a separate gate (open question C1).
+  strategy, QC and the agent, whose letter approval also approves the cited laws (ADR 0009).
 - Run it on a schedule (weekly proposed) and before each release; it needs network access to uscode.house.gov and www.ecfr.gov.

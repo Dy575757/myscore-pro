@@ -6,9 +6,10 @@ import verifications from "./verifications.json";
  *
  * Official-text verification (V2.3 §05 statute gate, §10) is automated: scripts/legal-verify.ts
  * checks each provision against the current OLRC U.S. Code and eCFR text and records the source,
- * currency point, date and a text hash in verifications.json (owner decision 2026-12-04). Counsel
- * approval (blueprint §11/§18) is recorded separately and still starts false. QC blocks a citation
- * until both exist. These are research starting points, NOT automatic dispute grounds (V2.3 §10).
+ * currency point, date and a text hash in verifications.json (owner decision 2026-12-04). There is no
+ * separate counsel approval: the agent's final approval of a letter approves the laws it cites, and
+ * records their text hashes (owner decision C1). QC blocks unverified citations. These are research
+ * starting points, NOT automatic dispute grounds (V2.3 §10).
  */
 export type AccountType =
   | "personal_info" | "collection" | "charge_off" | "late_payment" | "obsolete" | "inquiry"
@@ -70,7 +71,6 @@ export const PROTOCOL_LIBRARY: readonly LibraryEntry[] = SEEDS.map((s) => {
   return {
     id: s.id, label: s.label, appliesTo: s.appliesTo, summary: s.summary,
     requiresIdentityTheft: s.requiresIdentityTheft ?? false,
-    approved: false,                       // counsel sign-off, recorded in the database
     verifiedAt: v?.verifiedAt ?? null,
     sourceUrl: v?.sourceUrl ?? null,
   };

@@ -17,8 +17,9 @@ export type LegalCitation = {
   id: string;
   label: string;
   appliesTo: RecipientType[];
-  approved: boolean;                 // counsel sign-off (blueprint §11)
-  verifiedAt?: string | null;        // official-text verification date (V2.3 §05 statute gate, §10)
+  verifiedAt?: string | null;        // official-text verification date (V2.3 §05 statute gate, §10).
+                                     // No separate counsel step: the agent's final letter approval
+                                     // approves the laws it cites (owner decision C1, 2026-12-04).
   sourceUrl?: string | null;
   requiresIdentityTheft?: boolean;
 };
@@ -51,7 +52,7 @@ export type LetterDraft = {
 
 export type QcContext = {
   recipients: Recipient[];                // verified recipient directory
-  legalLibrary: LegalCitation[];          // counsel-approved, source-verified citations
+  legalLibrary: LegalCitation[];          // provisions verified against official text
   evidence: Evidence[];                   // what is actually on file for the case
   consumerAuthorizationOnFile: boolean;
   identityTheftDocumented?: boolean;      // genuine, with requirements met (V2.3 §05)
@@ -113,7 +114,7 @@ export function runQc(letter: LetterDraft, ctx: QcContext): { pass: boolean; fin
     // §05 statute selection gate; §10 verify official text and record source/date.
     for (const cid of c.citationIds) {
       const law = ctx.legalLibrary.find((l) => l.id === cid);
-      if (!law || !law.approved) { block("unapproved_citation", `Item ${n} cites ${cid}, which is not in the approved legal library.`); continue; }
+      if (!law) { block("unknown_citation", `Item ${n} cites ${cid}, which is not in the legal library.`); continue; }
       if (!law.verifiedAt) block("unverified_citation", `Item ${n} cites ${law.label}, whose current official text has not been verified and dated.`);
       if (recipient && !law.appliesTo.includes(recipient.type))
         block("inapplicable_law", `Item ${n} cites ${law.label}, which does not apply to a ${recipient.type}.`);

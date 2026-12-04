@@ -90,3 +90,14 @@ Unit 95/95 · SQL 94/94 across 2 suites · concurrency 4/4 · `tsc` clean · bui
 
 ## Environment change
 Allowed uscode.house.gov and www.ecfr.gov on your Default cloud environment, which the statute check needs.
+
+---
+
+# Update — C1: laws approved with each letter (2026-12-04)
+- Migration `20261204000004_letter_approval_covers_laws.sql`: drops the separate library approval. The letter's final
+  approval checks that every cited law is verified, applicable and unrestricted, then stores a `citation_snapshot` of
+  law → text hash. A change to a cited law's text, or to the letter's citations, voids the approval and returns the letter to draft.
+- QC no longer needs a counsel flag: an unknown provision blocks (`unknown_citation`), and an unverified one blocks (`unverified_citation`).
+- ADR 0009 records the decision and the accepted risk.
+
+Tests (actually run): unit 95/95 · SQL 100/100 · concurrency 4/4 · `tsc` clean · build OK.

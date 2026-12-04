@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { runQc, type LetterDraft, type QcContext } from "@/server/qc";
 
-// Structural fixtures only — not legal advice and not the counsel-approved library.
+// Structural fixtures only — not legal advice and not the real legal library.
 const ctx: QcContext = {
   recipients: [
     { id: "cra-x", name: "Fixture CRA", type: "cra", address: "PO Box 1, Testville, TX 75001" },
@@ -9,11 +9,10 @@ const ctx: QcContext = {
     { id: "furn-z", name: "Fixture Bank", type: "furnisher", address: "3 Bank Rd, Testville, TX 75001" },
   ],
   legalLibrary: [
-    { id: "fcra-i", label: "15 U.S.C. § 1681i(a)(1)", appliesTo: ["cra"], approved: true, verifiedAt: "2026-12-01" },
-    { id: "fdcpa-g", label: "15 U.S.C. § 1692g(a)-(b)", appliesTo: ["debt_collector"], approved: true, verifiedAt: "2026-12-01" },
-    { id: "idt", label: "15 U.S.C. § 1681c-2", appliesTo: ["cra"], approved: true, verifiedAt: "2026-12-01", requiresIdentityTheft: true },
-    { id: "unverified", label: "15 U.S.C. § 1681e(b)", appliesTo: ["cra"], approved: true, verifiedAt: null },
-    { id: "draft-law", label: "Unreviewed", appliesTo: ["cra"], approved: false },
+    { id: "fcra-i", label: "15 U.S.C. § 1681i(a)(1)", appliesTo: ["cra"], verifiedAt: "2026-12-01" },
+    { id: "fdcpa-g", label: "15 U.S.C. § 1692g(a)-(b)", appliesTo: ["debt_collector"], verifiedAt: "2026-12-01" },
+    { id: "idt", label: "15 U.S.C. § 1681c-2", appliesTo: ["cra"], verifiedAt: "2026-12-01", requiresIdentityTheft: true },
+    { id: "unverified", label: "15 U.S.C. § 1681e(b)", appliesTo: ["cra"], verifiedAt: null },
   ],
   evidence: [
     { id: "ev1", kind: "document" },
@@ -83,9 +82,9 @@ describe("QC — evidence and classification (V2.3 §03, §05)", () => {
 });
 
 describe("QC — statute gate (V2.3 §05, §10)", () => {
-  it("blocks wrong-recipient law, unapproved and unverified citations", () => {
+  it("blocks wrong-recipient law, unknown and unverified citations (no separate counsel step)", () => {
     expect(codes(claim({ citationIds: ["fdcpa-g"] }))).toContain("inapplicable_law");
-    expect(codes(claim({ citationIds: ["draft-law"] }))).toContain("unapproved_citation");
+    expect(codes(claim({ citationIds: ["not-in-library"] }))).toContain("unknown_citation");
     expect(codes(claim({ citationIds: ["unverified"] }))).toContain("unverified_citation");
   });
   it("identity-theft provisions need documented identity theft", () => {
@@ -139,7 +138,7 @@ describe("QC — letter structure (V2.3 §06)", () => {
     expect(codes(furn)).toContain("cro_direct_furnisher_dispute");
   });
   it("blocks citing the direct-dispute provisions in any letter", () => {
-    const lib = [...ctx.legalLibrary, { id: "15usc1681s-2-a8", label: "15 U.S.C. § 1681s-2(a)(8)", appliesTo: ["cra" as const], approved: true, verifiedAt: "2026-12-01" }];
+    const lib = [...ctx.legalLibrary, { id: "15usc1681s-2-a8", label: "15 U.S.C. § 1681s-2(a)(8)", appliesTo: ["cra" as const], verifiedAt: "2026-12-01" }];
     expect(codes(claim({ citationIds: ["15usc1681s-2-a8"] }), { ...ctx, legalLibrary: lib })).toContain("cro_restricted_citation");
   });
 });

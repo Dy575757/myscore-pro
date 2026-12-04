@@ -6,7 +6,7 @@ These block specific work. Everything else proceeds on mocks. Nothing here has b
 | # | Needed from High Rise | Blocks | Req IDs |
 |---|----------------------|--------|---------|
 | Q1 | ~~V2.3 protocol text and adapter~~: **received and approved 2026-12-04**. Moves to `active` once the live AI account exists (Q7) | AI generation | AI-1 |
-| Q2 | ~~Official-text verification~~ automated (30/30 verified 2026-12-04). **Counsel approval** of the 30 provisions + state rules still needed (see C1) | Any letter reaching READY | AI-9, SC-8 |
+| Q2 | ~~Legal library approval~~: verified automatically (30/30); laws are approved with each letter (C1). State rules still to add | State-specific citations | AI-9, SC-8 |
 | Q3 | **Approved legal templates**: client service agreement, CROA disclosures and 3-day cancellation notice, consent/authorization forms, privacy notice, terms, bureau/reseller agreements | Enrollment, e-sign, consent capture | CP-2, SB-1 |
 | Q4 | **Monitoring / report provider choice and contract** (Array, SmartCredit, IdentityIQ, MyScoreIQ, direct bureau) + sandbox credentials | One-click import (mandatory at launch) | AG-3, MO-2 |
 | Q5 | **Mail provider choice** (Lob or other), contract, rate card, sandbox key | Live mail, real postage pricing | ML-1, ML-5 |
@@ -37,8 +37,12 @@ These block specific work. Everything else proceeds on mocks. Nothing here has b
 | V6 | CFPB filing | Not answered; default stays "prepare packet, never file for the consumer" | backlog |
 | — | Who verifies statutes | **Automated**: `npm run legal:verify` checks all 30 provisions against current OLRC U.S. Code and eCFR text | `src/server/legal/verify.ts` |
 
+## Decided 2026-12-04 (second round)
+| # | Decision |
+|---|----------|
+| C1 | **No separate counsel approval of the laws.** The agent's final approval of each letter approves the laws it cites and records the exact text version. A later change in the law's text, or in the letter's citations, voids the approval (ADR 0009). |
+
 ## Still open
 | # | Question |
 |---|----------|
-| C1 | **Counsel approval of the legal library.** Blueprint §11/§18 requires counsel review; the statute checker confirms each law's text is current, not that it fits MyScorePro's letters. Letters can't reach READY until counsel approves each provision. Keep this gate, or remove it? |
-| C2 | **Human final approval.** You said AI will handle the disputes. The AI drafts the strategy and letters, and code checks every V2.3 rule. The blueprint (§05 "documented human review cannot be disabled") and V2.3 (§05 "Require explicit approval before Stage 4") still require an agent's click to approve the strategy and the final letter. Unchanged unless you say otherwise. |
+| C2 | **Human final approval.** The AI drafts strategies and letters and code checks every V2.3 rule. The blueprint (§05) and V2.3 (§05) still require an agent's approval of the strategy and the final letter, and under C1 that approval now also covers the cited laws. Unchanged unless you say otherwise. |

@@ -14,7 +14,7 @@ UI, approvals and record-keeping (ADR 0004, 0005).
 3. Store the text outside git; record its SHA-256; verify it on every load.
 4. Make the SSN approach a tenant setting: `offline_placeholder` (V2.3's wording, the default) or `secure_insert` (blueprint §11).
 5. Statutes in the library start unverified and unapproved. A letter can't reach READY until each cited provision
-   has an official source, a verification date and counsel approval.
+   has an official source and a verification date. (Superseded in part by ADR 0009: no separate counsel approval.)
 
 ## Consequences
 - Generation needs three sign-offs before it can run: V2.3 activation, adapter approval, and live AI approval.

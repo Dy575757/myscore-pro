@@ -17,7 +17,7 @@ platform staff ↔ tenant data.
 | T6 | Forged or replayed provider webhook credits a wallet / marks mail sent | S/T | HMAC on raw body, 5-min window, `(provider,event_id)` PK, idempotent handlers | Tested (IC-2) |
 | T7 | Race condition overspends wallet or mails twice | T | Row lock, `CHECK >= 0`, idempotency keys, one live order per letter | Tested (concurrency) |
 | T8 | Letter edited after approval then mailed | T | Hash-bound approvals, edit invalidates, mailed letters immutable | Tested (IC-3) |
-| T9 | AI fabricates claims, cites wrong law, wrong address | T | Deterministic QC gate; approved legal library; verified recipient directory; human approval | Tested (unit); library pending counsel |
+| T9 | AI fabricates claims, cites wrong law, wrong address | T | Deterministic QC gate; legal library verified against official text; laws approved per letter with text-hash snapshot; verified recipient directory; human approval | Tested (unit); library pending counsel |
 | T10 | Prompt injection via uploaded report text | T/E | Report text is data in a delimited block; model has no tools that move money/mail; QC + human approval downstream | Planned (M3) |
 | T11 | Protocol IP exfiltrated | I | Server-only, secret store, never sent to client/bureau; hash-verified; output never echoes system prompt (eval test) | Partly |
 | T12 | SSN/DOB leak to logs or AI | I | Placeholders, `redactPii`, vault references, masked UI | Tested (unit) |
